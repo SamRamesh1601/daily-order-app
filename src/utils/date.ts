@@ -14,3 +14,6 @@ export function formatLongDate(key: string) {
   const [year, month, day] = key.split('-').map(Number);
   return `${DAYS[new Date(year, month - 1, day).getDay()]}, ${formatDate(key)}`;
 }
+
+/** One report per date, so the sequence is always 01. */
+export const reportNumber = (key: string) => `DOR-${key.slice(0, 4)}-${key.slice(5, 7)}${key.slice(8)}-01`;

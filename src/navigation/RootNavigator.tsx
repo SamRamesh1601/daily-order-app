@@ -7,9 +7,16 @@ import { EmptyState } from '../components/EmptyState';
 import { OrganizationContext, useOrganization } from '../context/OrganizationContext';
 import { getOrganization, Organization } from '../db/organization';
 import { OrganizationSetupScreen } from '../screens/OrganizationSetupScreen';
+import { ReportEditor } from '../screens/ReportEditor';
+import { ReportSummaryScreen } from '../screens/ReportSummaryScreen';
 import { MainTabs } from './MainTabs';
 
-export type RootStackParamList = { Main: undefined; OrganizationProfile: undefined };
+export type RootStackParamList = {
+  Main: undefined;
+  OrganizationProfile: undefined;
+  ReportEntry: { reportId: number };
+  ReportSummary: { reportId: number; fromEditor?: boolean };
+};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -25,6 +32,10 @@ function OrganizationProfile({ navigation }: NativeStackScreenProps<RootStackPar
       }}
     />
   );
+}
+
+function ReportEntry({ navigation, route }: NativeStackScreenProps<RootStackParamList, 'ReportEntry'>) {
+  return <ReportEditor reportId={route.params.reportId} onBack={navigation.goBack} />;
 }
 
 export function RootNavigator() {
@@ -55,6 +66,8 @@ export function RootNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={MainTabs} />
         <Stack.Screen name="OrganizationProfile" component={OrganizationProfile} />
+        <Stack.Screen name="ReportEntry" component={ReportEntry} />
+        <Stack.Screen name="ReportSummary" component={ReportSummaryScreen} />
       </Stack.Navigator>
     </OrganizationContext.Provider>
   );

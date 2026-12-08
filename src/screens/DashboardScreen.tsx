@@ -1,5 +1,6 @@
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { AppState, FlatList, StyleSheet, View } from 'react-native';
@@ -10,6 +11,7 @@ import { SummaryCard } from '../components/SummaryCard';
 import { useOrganization } from '../context/OrganizationContext';
 import { listReports, ReportSummary } from '../db/reports';
 import type { MainTabParamList } from '../navigation/MainTabs';
+import type { RootStackParamList } from '../navigation/RootNavigator';
 import { logoUri } from '../services/logo';
 import { colors, spacing } from '../theme';
 import { RECENT_LIMIT, summarizeDashboard } from '../utils/dashboard';
@@ -24,7 +26,7 @@ const TODAY_STATES = {
 };
 
 export function DashboardScreen() {
-  const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
+  const navigation = useNavigation<CompositeNavigationProp<BottomTabNavigationProp<MainTabParamList>, NativeStackNavigationProp<RootStackParamList>>>();
   const db = useSQLiteContext();
   const { organization } = useOrganization();
   const [reports, setReports] = useState<ReportSummary[]>([]);
@@ -52,6 +54,12 @@ export function DashboardScreen() {
       return () => subscription.remove();
     }, [db]),
   );
+
+  // Drafts open in the editor; generated and submitted reports open in the summary.
+  const openReport = (report: ReportSummary) =>
+    report.status === 'draft'
+      ? navigation.navigate('ReportEntry', { reportId: report.id })
+      : navigation.navigate('ReportSummary', { reportId: report.id });
 
   const { todayReport, previous, monthCount, monthSubmitted } = summarizeDashboard(reports, today);
   const status = todayReport?.status ?? 'none';
@@ -81,7 +89,7 @@ export function DashboardScreen() {
       <FlatList
         data={showAll ? previous : previous.slice(0, RECENT_LIMIT)}
         keyExtractor={(report) => String(report.id)}
-        renderItem={({ item }) => <ReportListItem report={item} currency={organization.currency} />}
+        renderItem={({ item }) => <ReportListItem report={item} currency={organization.currency} onPress={() => openReport(item)} />}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <View style={styles.header}>
@@ -103,7 +111,10 @@ export function DashboardScreen() {
                 <Text variant="labelSmall" style={styles.muted}>GRAND TOTAL</Text>
                 <Text variant="headlineMedium">{formatMoney(todayReport?.totalMinor ?? 0, organization.currency)}</Text>
               </View>
-              <Button mode="contained" icon={state.icon} contentStyle={styles.button} onPress={() => navigation.navigate('NewReport')}>
+              <Button mode="contained" icon={state.icon} contentStyle={styles.button} onPress={() =>
+                  todayReport && status !== 'draft' ? openReport(todayReport) : navigation.navigate('NewReport')
+                }
+              >
                 {state.action}
               </Button>
             </Surface>
