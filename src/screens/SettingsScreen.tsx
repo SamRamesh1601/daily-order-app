@@ -60,12 +60,7 @@ export function SettingsScreen() {
           />
         </List.Section>
         <List.Section>
-          <List.Subheader>Application</List.Subheader>
-          <List.Item
-            title="About"
-            description="Daily Order Report • works offline, data stays on this phone"
-            left={(p) => <List.Icon {...p} icon="information-outline" />}
-          />
+          <List.Subheader>Information</List.Subheader>
           <List.Item
             title="Version"
             description={appJson.expo.version}

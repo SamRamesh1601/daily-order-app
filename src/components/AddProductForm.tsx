@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, TextInput as NativeTextInput, View } from "react-native";
 import {
   Button,
   Checkbox,
@@ -19,6 +19,7 @@ import type { CurrencyCode } from "../utils/currency";
 import { parsePrice, parseQuantity } from "../utils/lines";
 import { formatMoney } from "../utils/money";
 import { FormSection } from "./FormSection";
+import React from "react";
 
 type Props = {
   products: Product[];
@@ -28,7 +29,7 @@ type Props = {
 };
 
 export function AddProductForm({ products, currency, onAdd }: Props) {
-  const [mode, setMode] = useState("saved");
+  const [mode, setMode] = useState("manual");
   const [selected, setSelected] = useState<Product | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -38,6 +39,7 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
   const [saveToProducts, setSaveToProducts] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const productTitleRef = React.useRef<NativeTextInput>(null);
 
   const qty = parseQuantity(quantity);
   const unitPrice =
@@ -68,6 +70,7 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
     setPrice("");
     setQuantity("");
     setSaveToProducts(false);
+    productTitleRef.current?.focus();
   };
 
   return (
@@ -95,6 +98,7 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
         </Button>
       ) : (
         <TextInput
+          ref={productTitleRef}
           mode="outlined"
           label="Product name *"
           value={name}
