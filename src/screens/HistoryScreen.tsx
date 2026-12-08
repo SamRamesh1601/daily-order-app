@@ -1,12 +1,134 @@
-import { View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useMemo, useState } from 'react';
+import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { Button, Chip, Searchbar, Text } from 'react-native-paper';
+import { DatePickerModal } from 'react-native-paper-dates';
 import { AppHeader } from '../components/AppHeader';
 import { EmptyState } from '../components/EmptyState';
+import { ReportListItem } from '../components/ReportListItem';
+import { useOrganization } from '../context/OrganizationContext';
+import { listReports, ReportStatus, ReportSummary } from '../db/reports';
+import type { RootStackParamList } from '../navigation/RootNavigator';
+import { colors, spacing } from '../theme';
+import { formatDate, fromDateKey, todayKey } from '../utils/date';
+
+const STATUSES: { value: ReportStatus | 'all'; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'generated', label: 'Generated' },
+  { value: 'submitted', label: 'Submitted' },
+];
 
 export function HistoryScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const db = useSQLiteContext();
+  const { organization } = useOrganization();
+  const [reports, setReports] = useState<ReportSummary[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<ReportStatus | 'all'>('all');
+  const [dateFilter, setDateFilter] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      listReports(db).then(
+        (rows) => {
+          setReports(rows);
+          setFailed(false);
+          setLoaded(true);
+        },
+        () => setFailed(true),
+      );
+    }, [db]),
+  );
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return reports.filter(
+      (r) =>
+        (status === 'all' || r.status === status) &&
+        (dateFilter === null || r.date === dateFilter) &&
+        (!query || r.number.toLowerCase().includes(query) || r.date.includes(query) || formatDate(r.date).toLowerCase().includes(query)),
+    );
+  }, [reports, search, status, dateFilter]);
+
+  const filtering = search.trim() !== '' || status !== 'all' || dateFilter !== null;
+  const reset = () => {
+    setSearch('');
+    setStatus('all');
+    setDateFilter(null);
+  };
+
+  // Drafts reopen in the editor; generated and submitted reports open in the PDF preview.
+  const open = (report: ReportSummary) =>
+    report.status === 'draft'
+      ? navigation.navigate('ReportEntry', { reportId: report.id })
+      : navigation.navigate('PdfPreview', { reportId: report.id });
+
   return (
-    <View style={{ flex: 1 }}>
-      <AppHeader title="History" />
-      <EmptyState icon="history" title="History" message="This screen is built in a later section." />
+    <View style={styles.screen}>
+      <AppHeader title="Report History" />
+      <View style={styles.filters}>
+        <Searchbar placeholder="Search report number or date" value={search} onChangeText={setSearch} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <Chip icon="calendar" selected={dateFilter !== null} onPress={() => setPicking(true)} onClose={dateFilter ? () => setDateFilter(null) : undefined}>
+            {dateFilter ? formatDate(dateFilter) : 'Pick date'}
+          </Chip>
+          {STATUSES.map((s) => (
+            <Chip key={s.value} selected={status === s.value} showSelectedCheck={false} onPress={() => setStatus(s.value)}>
+              {s.label}
+            </Chip>
+          ))}
+        </ScrollView>
+      </View>
+
+      {failed ? (
+        <EmptyState icon="alert-circle-outline" title="Could not load reports" message="Close the app and open it again." />
+      ) : loaded && filtered.length === 0 ? (
+        <View style={styles.flex}>
+          <EmptyState
+            icon="receipt-text-outline"
+            title={filtering ? 'No matching reports' : 'No reports yet'}
+            message={filtering ? 'Try a different search, date or status.' : 'Tap the + button to create your first daily report.'}
+          />
+          {filtering ? <Button style={styles.reset} onPress={reset}>Clear filters</Button> : null}
+        </View>
+      ) : (
+        <FlatList
+          data={filtered}
+          keyExtractor={(report) => String(report.id)}
+          renderItem={({ item }) => <ReportListItem report={item} currency={organization.currency} onPress={() => open(item)} />}
+          contentContainerStyle={styles.list}
+          ListHeaderComponent={<Text variant="labelMedium" style={styles.count}>{filtered.length} {filtered.length === 1 ? 'report' : 'reports'}</Text>}
+        />
+      )}
+
+      <DatePickerModal
+        locale="en"
+        mode="single"
+        label="Filter by report date"
+        visible={picking}
+        date={fromDateKey(dateFilter ?? todayKey())}
+        onDismiss={() => setPicking(false)}
+        onConfirm={({ date }) => {
+          setPicking(false);
+          if (date) setDateFilter(todayKey(date));
+        }}
+      />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  filters: { padding: spacing.lg, gap: spacing.md, backgroundColor: colors.surface },
+  chips: { gap: spacing.sm },
+  list: { padding: spacing.lg, paddingBottom: spacing.xxl + spacing.lg, gap: spacing.sm },
+  count: { color: colors.textSecondary, marginBottom: spacing.xs },
+  reset: { alignSelf: 'center', marginBottom: spacing.xxl },
+});

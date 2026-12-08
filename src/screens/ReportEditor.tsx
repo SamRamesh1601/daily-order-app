@@ -22,8 +22,17 @@ import { formatDate, reportNumber, todayKey } from '../utils/date';
 import { totals } from '../utils/lines';
 import { formatMoney } from '../utils/money';
 
-/** Without a reportId this edits today's report; with one it finishes an earlier report. */
-export function ReportEditor({ reportId, onBack }: { reportId?: number; onBack?: () => void }) {
+type EditorProps = {
+  /** Open one specific report. Without it, the report for `date` is used. */
+  reportId?: number;
+  /** The report date to work on (defaults to today). */
+  date?: string;
+  /** Shows a "Change date" button next to the date. */
+  onPickDate?: () => void;
+  onBack?: () => void;
+};
+
+export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }: EditorProps) {
   const db = useSQLiteContext();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { organization } = useOrganization();
@@ -31,7 +40,6 @@ export function ReportEditor({ reportId, onBack }: { reportId?: number; onBack?:
   const [report, setReport] = useState<Report | null>(null);
   const [items, setItems] = useState<ReportItem[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [today, setToday] = useState(todayKey);
   const [editing, setEditing] = useState<ReportItem | null>(null);
   const [removing, setRemoving] = useState<ReportItem | null>(null);
   const [message, setMessage] = useState('');
@@ -39,9 +47,7 @@ export function ReportEditor({ reportId, onBack }: { reportId?: number; onBack?:
   const load = useCallback(
     async (id = reportId) => {
       try {
-        const date = todayKey();
-        const found = id === undefined ? await getReportByDate(db, date) : await getReport(db, id);
-        setToday(date);
+        const found = id === undefined ? await getReportByDate(db, chosenDate ?? todayKey()) : await getReport(db, id);
         setItems(found ? await listItems(db, found.id) : []);
         setReport(found);
         setProducts(await listActiveProducts(db));
@@ -49,7 +55,7 @@ export function ReportEditor({ reportId, onBack }: { reportId?: number; onBack?:
         setMessage('Could not load the report');
       }
     },
-    [db, reportId],
+    [db, reportId, chosenDate],
   );
 
   useFocusEffect(
@@ -77,13 +83,13 @@ export function ReportEditor({ reportId, onBack }: { reportId?: number; onBack?:
 
   const add = (line: LineInput, saveToProducts: boolean) =>
     run(async () => {
-      const id = await addItem(db, report?.id ?? null, line);
+      const id = await addItem(db, report?.id ?? null, line, chosenDate);
       if (saveToProducts) await saveProductIfNew(db, line.name, line.priceMinor);
       return id;
     }, `${line.name} added`);
 
-  const date = report?.date ?? today;
-  const number = report?.number ?? reportNumber(today);
+  const date = report?.date ?? chosenDate ?? todayKey();
+  const number = report?.number ?? reportNumber(date);
   const summary = totals(items);
   const openSummary = () => report && navigation.navigate('ReportSummary', { reportId: report.id, fromEditor: true });
 
@@ -91,14 +97,18 @@ export function ReportEditor({ reportId, onBack }: { reportId?: number; onBack?:
     <View style={styles.screen}>
       <AppHeader title="Daily Order Report" onBack={onBack} />
       <View style={styles.meta}>
-        <Text variant="labelLarge">{formatDate(date)} • {number}</Text>
-        <Text variant="bodySmall" style={styles.muted}>Saved automatically</Text>
+        <View style={styles.flex}>
+          <Text variant="labelLarge">{formatDate(date)} • {number}</Text>
+          <Text variant="bodySmall" style={styles.muted}>Saved automatically</Text>
+        </View>
+        {onPickDate ? <Button compact icon="calendar-edit" onPress={onPickDate}>Change date</Button> : null}
       </View>
 
       {report?.status === 'submitted' ? (
         <>
-          <EmptyState icon="lock" title="Report submitted" message="This report is locked and cannot be edited." />
-          <Button mode="contained" style={styles.viewLocked} onPress={openSummary}>View Report</Button>
+          <EmptyState icon="lock" title="Report submitted" message="The report for this date is locked and cannot be edited." />
+          <Button mode="contained" style={styles.viewLocked} onPress={() => navigation.navigate('PdfPreview', { reportId: report.id })}>View Report</Button>
+          {onPickDate ? <Button style={styles.chooseDate} onPress={onPickDate}>Choose another date</Button> : null}
         </>
       ) : (
         <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -156,10 +166,11 @@ export function ReportEditor({ reportId, onBack }: { reportId?: number; onBack?:
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  meta: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.surface },
+  meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.surface },
   content: { padding: spacing.lg, gap: spacing.md },
   footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
   flex: { flex: 1 },
   muted: { color: colors.textSecondary },
-  viewLocked: { margin: spacing.lg },
+  viewLocked: { marginHorizontal: spacing.lg },
+  chooseDate: { margin: spacing.lg },
 });

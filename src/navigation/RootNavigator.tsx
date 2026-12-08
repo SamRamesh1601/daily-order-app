@@ -8,12 +8,14 @@ import { OrganizationContext, useOrganization } from '../context/OrganizationCon
 import { getOrganization, Organization } from '../db/organization';
 import { OrganizationSetupScreen } from '../screens/OrganizationSetupScreen';
 import { ReportEditor } from '../screens/ReportEditor';
+import { NewReportScreen } from '../screens/NewReportScreen';
 import { PdfPreviewScreen } from '../screens/PdfPreviewScreen';
 import { ReportSummaryScreen } from '../screens/ReportSummaryScreen';
 import { MainTabs } from './MainTabs';
 
 export type RootStackParamList = {
   Main: undefined;
+  NewReport: undefined;
   OrganizationProfile: undefined;
   ReportEntry: { reportId: number };
   ReportSummary: { reportId: number; fromEditor?: boolean };
@@ -67,6 +69,7 @@ export function RootNavigator() {
     <OrganizationContext.Provider value={{ organization, setOrganization }}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Main" component={MainTabs} />
+        <Stack.Screen name="NewReport" component={NewReportScreen} />
         <Stack.Screen name="OrganizationProfile" component={OrganizationProfile} />
         <Stack.Screen name="ReportEntry" component={ReportEntry} />
         <Stack.Screen name="ReportSummary" component={ReportSummaryScreen} />

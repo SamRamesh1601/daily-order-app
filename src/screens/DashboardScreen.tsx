@@ -141,7 +141,7 @@ export function DashboardScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   avatar: { marginLeft: spacing.md, marginRight: spacing.xs },
-  content: { padding: spacing.lg, gap: spacing.sm },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl + spacing.lg, gap: spacing.sm },
   header: { gap: spacing.lg, marginBottom: spacing.xs },
   card: { backgroundColor: colors.surface, borderRadius: 16, padding: spacing.lg, gap: spacing.lg },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },

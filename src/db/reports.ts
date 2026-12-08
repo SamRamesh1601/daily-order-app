@@ -48,17 +48,16 @@ export const listItems = (db: SQLiteDatabase, reportId: number) =>
 const backToDraft = (db: SQLiteDatabase, reportId: number) =>
   db.runAsync(`UPDATE reports SET status = 'draft' WHERE id = ? AND status = 'generated'`, [reportId]);
 
-/** Adds a line. With no reportId, today's report is created first. Returns the report id. */
-export async function addItem(db: SQLiteDatabase, reportId: number | null, line: LineInput) {
+/** Adds a line. With no reportId, the report for `date` (today by default) is created first. Returns the report id. */
+export async function addItem(db: SQLiteDatabase, reportId: number | null, line: LineInput, date = todayKey()) {
   let id = reportId;
   await db.withTransactionAsync(async () => {
     if (id === null) {
-      const today = todayKey();
       await db.runAsync('INSERT OR IGNORE INTO reports (report_date, report_number) VALUES (?, ?)', [
-        today,
-        reportNumber(today),
+        date,
+        reportNumber(date),
       ]);
-      id = (await getReportByDate(db, today))!.id;
+      id = (await getReportByDate(db, date))!.id;
     }
     const result = await db.runAsync(
       `INSERT INTO report_items (report_id, name, price_minor, quantity)

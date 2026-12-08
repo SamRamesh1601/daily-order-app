@@ -5,6 +5,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** The phone's local date as YYYY-MM-DD (toISOString would give the UTC date). */
 export const todayKey = (now = new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 
+/** Inverse of todayKey: a YYYY-MM-DD key as a local Date. */
+export const fromDateKey = (key: string) => {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
 export function formatDate(key: string) {
   const [year, month, day] = key.split('-').map(Number);
   return `${pad(day)} ${MONTHS[month - 1]} ${year}`;
