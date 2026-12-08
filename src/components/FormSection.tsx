@@ -1,24 +1,30 @@
 import type { ReactNode } from "react";
-import { StyleSheet } from "react-native";
-import { Surface, Text } from "react-native-paper";
+import { StyleSheet, View } from "react-native";
+import { Icon, Surface, Text } from "react-native-paper";
 import { colors, spacing } from "../theme";
 
 export function FormSection({
   title,
+  icon,
   children,
 }: {
   title: string;
+  icon: string;
   children: ReactNode;
 }) {
   return (
     <Surface elevation={0} style={styles.section}>
-      <Text variant="titleSmall">{title}</Text>
+      <View style={styles.heading}>
+        <Icon source={icon} size={24} color={colors.primary} />
+        <Text variant="titleMedium">{title}</Text>
+      </View>
       {children}
     </Surface>
   );
 }
 
 const styles = StyleSheet.create({
+  heading: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   section: {
     backgroundColor: colors.surface,
     borderWidth: 1,

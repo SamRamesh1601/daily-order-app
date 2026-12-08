@@ -1,10 +1,14 @@
-import { useState } from "react";
-import { ScrollView, StyleSheet, TextInput as NativeTextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  TextInput as NativeTextInput,
+  View,
+} from "react-native";
 import {
   Button,
   Checkbox,
   Dialog,
-  HelperText,
   List,
   Portal,
   Searchbar,
@@ -14,12 +18,13 @@ import {
 } from "react-native-paper";
 import type { Product } from "../db/products";
 import type { LineInput } from "../db/reports";
-import { colors, spacing } from "../theme";
+import { colors, fontSizes, spacing } from "../theme";
 import type { CurrencyCode } from "../utils/currency";
 import { parsePrice, parseQuantity } from "../utils/lines";
 import { formatMoney } from "../utils/money";
+import { AppTextInput } from "./AppTextInput";
+import { ErrorText } from "./ErrorText";
 import { FormSection } from "./FormSection";
-import React from "react";
 
 type Props = {
   products: Product[];
@@ -39,7 +44,7 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
   const [saveToProducts, setSaveToProducts] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const productTitleRef = React.useRef<NativeTextInput>(null);
+  const productTitleRef = useRef<NativeTextInput>(null);
 
   const qty = parseQuantity(quantity);
   const unitPrice =
@@ -74,7 +79,7 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
   };
 
   return (
-    <FormSection title="Add Product">
+    <FormSection title="Add Product" icon="cart-plus">
       <SegmentedButtons
         value={mode}
         onValueChange={(value) => {
@@ -82,8 +87,8 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
           setError("");
         }}
         buttons={[
-          { value: "saved", label: "Saved Products" },
-          { value: "manual", label: "Manual Entry" },
+          { value: "saved", label: "Saved", icon: "bookmark" },
+          { value: "manual", label: "Manual", icon: "keyboard" },
         ]}
       />
       {mode === "saved" ? (
@@ -100,24 +105,25 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
         <TextInput
           ref={productTitleRef}
           mode="outlined"
-          label="Product name *"
+          label="Product *"
           value={name}
           onChangeText={setName}
+          style={{ fontSize: fontSizes.input }}
         />
       )}
       <View style={styles.row}>
         {mode === "manual" ? (
-          <TextInput
-            mode="outlined"
-            label="Unit price *"
+          <AppTextInput
+            icon="cash"
+            label="Price *"
             keyboardType="decimal-pad"
             value={price}
             onChangeText={setPrice}
             style={styles.flex}
           />
         ) : null}
-        <TextInput
-          mode="outlined"
+        <AppTextInput
+          icon="counter"
           label="Quantity *"
           keyboardType="number-pad"
           value={quantity}
@@ -136,12 +142,12 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
         />
       ) : null}
       <View style={styles.amount}>
-        <Text variant="bodyMedium">Amount</Text>
+        <Text variant="bodyLarge">Amount</Text>
         <Text variant="titleMedium">
           {formatMoney((unitPrice ?? 0) * (qty ?? 0), currency)}
         </Text>
       </View>
-      {error ? <HelperText type="error">{error}</HelperText> : null}
+      {error ? <ErrorText>{error}</ErrorText> : null}
       <Button
         mode="contained"
         icon="plus-circle"
@@ -172,6 +178,9 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
                 <List.Item
                   key={product.id}
                   title={product.name}
+                  titleStyle={styles.itemTitle}
+                  descriptionStyle={styles.itemDescription}
+                  left={(p) => <List.Icon {...p} icon="package-variant" />}
                   description={formatMoney(product.priceMinor, currency)}
                   onPress={() => {
                     setSelected(product);
@@ -183,14 +192,16 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
               {matches.length === 0 ? (
                 <Text style={styles.none}>
                   {products.length === 0
-                    ? 'No saved products yet. Use Manual Entry and tick "Save to Products".'
+                    ? 'No saved products yet. Use Manual and tick "Save to Products".'
                     : "No matching products."}
                 </Text>
               ) : null}
             </ScrollView>
           </Dialog.ScrollArea>
           <Dialog.Actions>
-            <Button onPress={() => setPickerOpen(false)}>Close</Button>
+            <Button icon="close" onPress={() => setPickerOpen(false)}>
+              Close
+            </Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>
@@ -199,9 +210,11 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: spacing.md },
   flex: { flex: 1 },
-  checkboxLabel: { textAlign: "left" },
+  row: { flexDirection: "row", gap: spacing.md },
+  itemTitle: { fontSize: fontSizes.listTitle },
+  itemDescription: { fontSize: fontSizes.listDescription },
+  checkboxLabel: { textAlign: "left", fontSize: fontSizes.input },
   amount: {
     flexDirection: "row",
     justifyContent: "space-between",

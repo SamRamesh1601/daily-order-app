@@ -14,6 +14,7 @@ import { totals } from "../utils/lines";
 import { formatMoney } from "../utils/money";
 
 type Props = {
+  zoom?: number;
   organization: Organization;
   report: Report;
   items: ReportItem[];
@@ -23,9 +24,9 @@ type Props = {
 const A4_WIDTH = 595;
 const GRID = "#D1D5DB";
 
-export function ReportPage({ organization, report, items }: Props) {
+export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
   const { width: screenWidth } = useWindowDimensions();
-  const pageWidth = screenWidth - 32;
+  const pageWidth = (screenWidth - 32) * zoom;
   const k = pageWidth / A4_WIDTH; // scales every size so the page looks like A4 at any phone width
   const s = (n: number) => n * k;
   const money = (minor: number) => formatMoney(minor, organization.currency);
@@ -54,30 +55,38 @@ export function ReportPage({ organization, report, items }: Props) {
         ) : null}
         <View style={styles.flex}>
           <Text
+            allowFontScaling={false}
             style={{
               fontFamily: "Inter_700Bold",
-              fontSize: s(16),
+              fontSize: s(18),
               color: colors.text,
             }}
           >
             {organization.name}
           </Text>
           {organization.address ? (
-            <Text style={[styles.muted, { fontSize: s(11) }]}>
+            <Text
+              allowFontScaling={false}
+              style={[styles.muted, { fontSize: s(13) }]}
+            >
               {organization.address}
             </Text>
           ) : null}
-          <Text style={[styles.muted, { fontSize: s(11) }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.muted, { fontSize: s(13) }]}
+          >
             Tel: {organization.contact}
           </Text>
         </View>
       </View>
 
       <Text
+        allowFontScaling={false}
         style={{
           textAlign: "center",
           fontFamily: "Inter_700Bold",
-          fontSize: s(18),
+          fontSize: s(20),
           letterSpacing: s(1),
           marginTop: s(20),
           marginBottom: s(14),
@@ -89,11 +98,17 @@ export function ReportPage({ organization, report, items }: Props) {
 
       <View style={[styles.meta, { padding: s(10), marginBottom: s(14) }]}>
         <View>
-          <Text style={[styles.muted, { fontSize: s(10) }]}>REPORT NUMBER</Text>
           <Text
+            allowFontScaling={false}
+            style={[styles.muted, { fontSize: s(12) }]}
+          >
+            REPORT NUMBER
+          </Text>
+          <Text
+            allowFontScaling={false}
             style={{
               fontFamily: "Inter_700Bold",
-              fontSize: s(12),
+              fontSize: s(14),
               color: colors.text,
             }}
           >
@@ -101,13 +116,17 @@ export function ReportPage({ organization, report, items }: Props) {
           </Text>
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          <Text style={[styles.muted, { fontSize: s(10) }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.muted, { fontSize: s(12) }]}
+          >
             REPORTING DATE
           </Text>
           <Text
+            allowFontScaling={false}
             style={{
               fontFamily: "Inter_700Bold",
-              fontSize: s(12),
+              fontSize: s(14),
               color: colors.text,
             }}
           >
@@ -142,13 +161,17 @@ export function ReportPage({ organization, report, items }: Props) {
 
       <View style={[styles.total, { marginTop: s(14), paddingTop: s(10) }]}>
         <View style={styles.flex}>
-          <Text style={[styles.muted, { fontSize: s(10) }]}>
+          <Text
+            allowFontScaling={false}
+            style={[styles.muted, { fontSize: s(12) }]}
+          >
             {summary.types} product types • {summary.quantity} total units
           </Text>
           <Text
+            allowFontScaling={false}
             style={{
               fontFamily: "Inter_700Bold",
-              fontSize: s(14),
+              fontSize: s(16),
               color: colors.text,
             }}
           >
@@ -156,9 +179,10 @@ export function ReportPage({ organization, report, items }: Props) {
           </Text>
         </View>
         <Text
+          allowFontScaling={false}
           style={{
             fontFamily: "Inter_700Bold",
-            fontSize: s(22),
+            fontSize: s(26),
             color: colors.text,
           }}
         >
@@ -168,10 +192,11 @@ export function ReportPage({ organization, report, items }: Props) {
 
       {organization.footer ? (
         <Text
+          allowFontScaling={false}
           style={[
             styles.muted,
             styles.foot,
-            { fontSize: s(11), marginTop: s(36), paddingTop: s(10) },
+            { fontSize: s(13), marginTop: s(36), paddingTop: s(10) },
           ]}
         >
           {organization.footer}
@@ -209,10 +234,11 @@ function Row({
           ]}
         >
           <Text
+            allowFontScaling={false}
             style={{
               fontFamily:
                 header || i === 3 ? "Inter_700Bold" : "Inter_400Regular",
-              fontSize: 12 * k,
+              fontSize: 14 * k,
               color: colors.text,
               textAlign: i === 0 ? "left" : "right",
             }}

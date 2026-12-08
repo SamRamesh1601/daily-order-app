@@ -24,8 +24,8 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const tabs = [
   {
     name: "Dashboard",
-    label: "Dashboard",
-    icon: "view-dashboard",
+    label: "Home",
+    icon: "home",
     component: DashboardScreen,
   },
   {
@@ -73,9 +73,14 @@ function TabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
       >
         <View style={styles.itemInner}>
           <View style={[styles.pill, focused && styles.pillActive]}>
-            {tabBarIcon?.({ focused, color, size: 24 })}
+            {tabBarIcon?.({ focused, color, size: 28 })}
           </View>
-          <Text variant="labelMedium" style={{ color }}>
+          <Text
+            variant="labelSmall"
+            style={{ color }}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.15}
+          >
             {title ?? route.name}
           </Text>
         </View>
@@ -88,7 +93,15 @@ function TabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
       <View style={styles.row}>
         {item(0)}
         {item(1)}
-        <View style={styles.fabGap} />
+        <View style={styles.fabGap}>
+          <Text
+            variant="labelSmall"
+            style={styles.fabLabel}
+            maxFontSizeMultiplier={1.15}
+          >
+            New
+          </Text>
+        </View>
         {item(2)}
         {item(3)}
       </View>
@@ -155,7 +168,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   pillActive: { backgroundColor: colors.primaryContainer },
-  fabGap: { width: 72 },
+  fabGap: {
+    width: 72,
+    alignSelf: "stretch",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  fabLabel: { color: colors.primary },
   fabWrap: {
     position: "absolute",
     left: 0,

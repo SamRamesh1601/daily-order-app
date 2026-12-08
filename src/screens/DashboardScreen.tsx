@@ -8,7 +8,14 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 import { AppState, FlatList, StyleSheet, View } from "react-native";
-import { Appbar, Avatar, Button, Surface, Text } from "react-native-paper";
+import {
+  Appbar,
+  Avatar,
+  Button,
+  Icon,
+  Surface,
+  Text,
+} from "react-native-paper";
 import { ReportListItem } from "../components/ReportListItem";
 import { ReportStatusChip } from "../components/ReportStatusChip";
 import { SummaryCard } from "../components/SummaryCard";
@@ -145,9 +152,10 @@ export function DashboardScreen() {
             ) : null}
             <Surface elevation={1} style={styles.card}>
               <View style={styles.cardTop}>
+                <ReportStatusChip status={status} />
                 <View style={styles.flex}>
                   <Text variant="labelMedium" style={styles.muted}>
-                    TODAY'S DAILY REPORT
+                    Today's report
                   </Text>
                   <Text variant="titleLarge">{state.title}</Text>
                   {todayReport ? (
@@ -157,11 +165,10 @@ export function DashboardScreen() {
                     </Text>
                   ) : null}
                 </View>
-                <ReportStatusChip status={status} />
               </View>
               <View>
                 <Text variant="labelSmall" style={styles.muted}>
-                  GRAND TOTAL
+                  Grand total
                 </Text>
                 <Text variant="headlineMedium">
                   {formatMoney(
@@ -185,17 +192,22 @@ export function DashboardScreen() {
             </Surface>
             <View style={styles.summaries}>
               <SummaryCard
-                label="THIS MONTH"
+                icon="calendar-month"
+                label="This month"
                 value={monthCount}
                 caption="Total reports"
               />
               <SummaryCard
-                label="SUBMITTED"
+                icon="check-circle"
+                label="Submitted"
                 value={monthSubmitted}
                 caption="This month"
               />
             </View>
-            <Text variant="titleMedium">Recent Activity</Text>
+            <View style={styles.heading}>
+              <Icon source="history" size={24} color={colors.primary} />
+              <Text variant="titleMedium">Recent Activity</Text>
+            </View>
           </View>
         }
         ListEmptyComponent={
@@ -207,6 +219,7 @@ export function DashboardScreen() {
           previous.length > RECENT_LIMIT ? (
             <Button
               mode="outlined"
+              icon={showAll ? "chevron-up" : "chevron-down"}
               onPress={() => setShowAll((value) => !value)}
             >
               {showAll ? "Show less" : `Show all (${previous.length})`}
@@ -233,10 +246,11 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.lg,
   },
-  cardTop: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
-  flex: { flex: 1, gap: spacing.xs },
+  cardTop: { alignItems: "flex-start", gap: spacing.sm },
+  heading: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  flex: { alignSelf: "stretch", gap: spacing.xs },
   summaries: { flexDirection: "row", gap: spacing.md },
-  button: { height: 48 },
+  button: { minHeight: 56 },
   muted: { color: colors.textSecondary },
   error: { color: colors.error },
   empty: { textAlign: "center", paddingVertical: spacing.lg },

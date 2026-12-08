@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Surface, Text, TouchableRipple } from "react-native-paper";
+import { Icon, Surface, Text, TouchableRipple } from "react-native-paper";
 import type { ReportSummary } from "../db/reports";
 import { colors, spacing } from "../theme";
 import type { CurrencyCode } from "../utils/currency";
@@ -21,10 +21,13 @@ export function ReportListItem({
       <TouchableRipple onPress={onPress} borderless style={styles.touch}>
         <View style={styles.row}>
           <View style={styles.left}>
-            <Text variant="titleSmall">{report.number}</Text>
+            <Text variant="titleSmall">{formatDate(report.date)}</Text>
             <Text variant="bodySmall" style={styles.muted}>
-              {formatDate(report.date)} • {report.productCount}{" "}
+              {report.productCount}{" "}
               {report.productCount === 1 ? "product" : "products"}
+            </Text>
+            <Text variant="bodySmall" style={styles.muted}>
+              {report.number}
             </Text>
           </View>
           <View style={styles.right}>
@@ -33,6 +36,7 @@ export function ReportListItem({
             </Text>
             <ReportStatusChip status={report.status} />
           </View>
+          <Icon source="chevron-right" size={24} color={colors.textSecondary} />
         </View>
       </TouchableRipple>
     </Surface>

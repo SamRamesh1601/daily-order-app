@@ -44,6 +44,7 @@ export function PdfPreviewScreen({
   const [busy, setBusy] = useState<Busy>(null);
   const [dialog, setDialog] = useState<"none" | "confirm" | "done">("none");
   const [message, setMessage] = useState("");
+  const [zoomed, setZoomed] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -101,7 +102,11 @@ export function PdfPreviewScreen({
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="PDF Preview" onBack={navigation.goBack} />
+      <AppHeader
+        title="PDF Preview"
+        icon="file-pdf-box"
+        onBack={navigation.goBack}
+      />
       {!report ? (
         <View style={styles.loading}>
           <ActivityIndicator />
@@ -113,7 +118,7 @@ export function PdfPreviewScreen({
               <Surface elevation={0} style={styles.lockedBanner}>
                 <Icon
                   source="lock"
-                  size={18}
+                  size={24}
                   color={colors.onPrimaryContainer}
                 />
                 <Text variant="bodyMedium" style={styles.flex}>
@@ -130,11 +135,21 @@ export function PdfPreviewScreen({
                 Edit entries
               </Button>
             )}
-            <ReportPage
-              organization={organization}
-              report={report}
-              items={items}
-            />
+            <Button
+              mode="outlined"
+              icon={zoomed ? "magnify-minus" : "magnify-plus"}
+              onPress={() => setZoomed((value) => !value)}
+            >
+              {zoomed ? "Fit page" : "Zoom in"}
+            </Button>
+            <ScrollView horizontal>
+              <ReportPage
+                organization={organization}
+                report={report}
+                items={items}
+                zoom={zoomed ? 2 : 1}
+              />
+            </ScrollView>
             <Text variant="bodySmall" style={styles.note}>
               On-screen copy of the A4 page. Share and Print use the real PDF
               file.
@@ -185,7 +200,7 @@ export function PdfPreviewScreen({
                 contentStyle={styles.big}
                 onPress={() => navigation.popTo("Main")}
               >
-                Back to Dashboard
+                Back to Home
               </Button>
             )}
           </View>
@@ -217,9 +232,11 @@ export function PdfPreviewScreen({
               </Surface>
             ) : null}
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setDialog("none")}>Cancel</Button>
-            <Button mode="contained" onPress={confirm}>
+          <Dialog.Actions style={styles.dialogActions}>
+            <Button icon="close" onPress={() => setDialog("none")}>
+              Cancel
+            </Button>
+            <Button mode="contained" icon="check" onPress={confirm}>
               Confirm Submission
             </Button>
           </Dialog.Actions>
@@ -240,10 +257,16 @@ export function PdfPreviewScreen({
               Head Office.
             </Text>
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setDialog("none")}>View report</Button>
-            <Button mode="contained" onPress={() => navigation.popTo("Main")}>
-              Dashboard
+          <Dialog.Actions style={styles.dialogActions}>
+            <Button icon="eye" onPress={() => setDialog("none")}>
+              View report
+            </Button>
+            <Button
+              mode="contained"
+              icon="home"
+              onPress={() => navigation.popTo("Main")}
+            >
+              Home
             </Button>
           </Dialog.Actions>
         </Dialog>
@@ -284,7 +307,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   row: { flexDirection: "row", gap: spacing.md },
-  big: { height: 48 },
+  big: { minHeight: 56 },
+  dialogActions: { flexWrap: "wrap", gap: spacing.sm },
   center: { textAlign: "center" },
   dialogBody: { gap: spacing.md },
   facts: {

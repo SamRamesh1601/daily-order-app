@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Divider, IconButton, Surface, Text } from "react-native-paper";
+import { Button, Divider, IconButton, Surface, Text } from "react-native-paper";
 import type { ReportItem } from "../db/reports";
 import { colors, spacing } from "../theme";
 import type { CurrencyCode } from "../utils/currency";
@@ -25,7 +25,7 @@ export function ProductCard({
       <View style={styles.row}>
         <View style={styles.flex}>
           <Text variant="titleMedium">{item.name}</Text>
-          <Text variant="bodySmall" style={styles.muted}>
+          <Text variant="bodyMedium" style={styles.muted}>
             {formatMoney(item.priceMinor, currency)} × {item.quantity}
           </Text>
         </View>
@@ -37,34 +37,37 @@ export function ProductCard({
       <View style={styles.row}>
         <IconButton
           mode="outlined"
-          size={18}
+          size={24}
           icon="minus"
           disabled={item.quantity <= 1}
           onPress={() => onStep(-1)}
           accessibilityLabel="Decrease quantity"
         />
-        <Text variant="labelLarge">{item.quantity}</Text>
+        <Text variant="titleLarge">{item.quantity}</Text>
         <IconButton
           mode="outlined"
-          size={18}
+          size={24}
           icon="plus"
           onPress={() => onStep(1)}
           accessibilityLabel="Increase quantity"
         />
-        <View style={styles.flex} />
-        <IconButton
-          size={20}
+      </View>
+      <View style={styles.actions}>
+        <Button
           icon="pencil"
           onPress={onEdit}
           accessibilityLabel={`Edit ${item.name}`}
-        />
-        <IconButton
-          size={20}
+        >
+          Edit
+        </Button>
+        <Button
           icon="delete"
-          iconColor={colors.error}
+          textColor={colors.error}
           onPress={onDelete}
           accessibilityLabel={`Delete ${item.name}`}
-        />
+        >
+          Delete
+        </Button>
       </View>
     </Surface>
   );
@@ -81,6 +84,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   flex: { flex: 1 },
+  actions: { flexDirection: "row", justifyContent: "flex-end" },
   muted: { color: colors.textSecondary },
   total: { color: colors.primary },
 });

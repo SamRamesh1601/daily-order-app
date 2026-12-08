@@ -1,13 +1,9 @@
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  HelperText,
-  Portal,
-  TextInput,
-} from "react-native-paper";
+import { Button, Dialog, Portal, TextInput } from "react-native-paper";
 import type { ManagedProduct } from "../db/products";
 import { parsePrice } from "../utils/lines";
+import { AppTextInput } from "./AppTextInput";
+import { ErrorText } from "./ErrorText";
 
 type Props = {
   /** The product being edited, or null to add a new one. */
@@ -50,8 +46,8 @@ export function ProductDialog({
       <Dialog visible onDismiss={onCancel}>
         <Dialog.Title>{product ? "Edit Product" : "Add Product"}</Dialog.Title>
         <Dialog.Content style={{ gap: 12 }}>
-          <TextInput
-            mode="outlined"
+          <AppTextInput
+            icon="tag"
             label="Product name *"
             value={name}
             onChangeText={(t) => {
@@ -59,8 +55,7 @@ export function ProductDialog({
               setError("");
             }}
           />
-          <TextInput
-            mode="outlined"
+          <AppTextInput
             label="Default unit price *"
             left={<TextInput.Affix text={currencySymbol} />}
             keyboardType="decimal-pad"
@@ -70,12 +65,15 @@ export function ProductDialog({
               setError("");
             }}
           />
-          {error ? <HelperText type="error">{error}</HelperText> : null}
+          {error ? <ErrorText>{error}</ErrorText> : null}
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={onCancel}>Cancel</Button>
+          <Button icon="close" onPress={onCancel}>
+            Cancel
+          </Button>
           <Button
             mode="contained"
+            icon="content-save"
             onPress={save}
             loading={busy}
             disabled={busy}

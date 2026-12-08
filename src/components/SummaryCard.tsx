@@ -1,19 +1,22 @@
 import { StyleSheet } from "react-native";
-import { Surface, Text } from "react-native-paper";
+import { Icon, Surface, Text } from "react-native-paper";
 import { colors, spacing } from "../theme";
 
 export function SummaryCard({
+  icon,
   label,
   value,
   caption,
 }: {
+  icon: string;
   label: string;
   value: number;
   caption: string;
 }) {
   return (
     <Surface elevation={0} style={styles.card}>
-      <Text variant="labelSmall" style={styles.muted}>
+      <Icon source={icon} size={28} color={colors.primary} />
+      <Text variant="labelMedium" style={styles.muted}>
         {label}
       </Text>
       <Text variant="headlineSmall">{value}</Text>

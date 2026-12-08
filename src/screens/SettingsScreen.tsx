@@ -1,11 +1,11 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { ScrollView, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { List } from "react-native-paper";
 import { AppHeader } from "../components/AppHeader";
 import { useOrganization } from "../context/OrganizationContext";
 import type { RootStackParamList } from "../navigation/RootNavigator";
-import { colors } from "../theme";
+import { colors, fontSizes } from "../theme";
 import { CURRENCIES } from "../utils/currency";
 import appJson from "../../app.json";
 
@@ -23,11 +23,13 @@ export function SettingsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <AppHeader title="Settings" />
+      <AppHeader title="Settings" icon="cog" />
       <ScrollView>
         <List.Section>
           <List.Subheader>Organization</List.Subheader>
           <List.Item
+            titleStyle={styles.title}
+            descriptionStyle={styles.description}
             title="Organization Profile"
             description={`${organization.name} • ${organization.contact}`}
             left={(p) => <List.Icon {...p} icon="domain" />}
@@ -35,6 +37,8 @@ export function SettingsScreen() {
             onPress={openProfile}
           />
           <List.Item
+            titleStyle={styles.title}
+            descriptionStyle={styles.description}
             title="Logo"
             description={organization.logoFile ? "Logo set" : "No logo"}
             left={(p) => <List.Icon {...p} icon="image-outline" />}
@@ -45,6 +49,8 @@ export function SettingsScreen() {
         <List.Section>
           <List.Subheader>Reports</List.Subheader>
           <List.Item
+            titleStyle={styles.title}
+            descriptionStyle={styles.description}
             title="Currency"
             description={currency}
             left={(p) => <List.Icon {...p} icon="currency-inr" />}
@@ -52,6 +58,8 @@ export function SettingsScreen() {
             onPress={openProfile}
           />
           <List.Item
+            titleStyle={styles.title}
+            descriptionStyle={styles.description}
             title="Slogan"
             description={organization.footer || "Not set"}
             left={(p) => <List.Icon {...p} icon="text-short" />}
@@ -62,6 +70,8 @@ export function SettingsScreen() {
         <List.Section>
           <List.Subheader>Information</List.Subheader>
           <List.Item
+            titleStyle={styles.title}
+            descriptionStyle={styles.description}
             title="Version"
             description={appJson.expo.version}
             left={(p) => <List.Icon {...p} icon="check-decagram-outline" />}
@@ -71,3 +81,8 @@ export function SettingsScreen() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  title: { fontSize: fontSizes.listTitle },
+  description: { fontSize: fontSizes.listDescription },
+});

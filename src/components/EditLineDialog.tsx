@@ -1,15 +1,11 @@
 import { useState } from "react";
 import { StyleSheet } from "react-native";
-import {
-  Button,
-  Dialog,
-  HelperText,
-  Portal,
-  TextInput,
-} from "react-native-paper";
+import { Button, Dialog, Portal } from "react-native-paper";
 import type { LineInput, ReportItem } from "../db/reports";
 import { spacing } from "../theme";
 import { parsePrice, parseQuantity } from "../utils/lines";
+import { AppTextInput } from "./AppTextInput";
+import { ErrorText } from "./ErrorText";
 
 type Props = {
   item: ReportItem;
@@ -38,31 +34,35 @@ export function EditLineDialog({ item, onCancel, onSave }: Props) {
       <Dialog visible onDismiss={onCancel}>
         <Dialog.Title>Edit line</Dialog.Title>
         <Dialog.Content style={styles.content}>
-          <TextInput
-            mode="outlined"
+          <AppTextInput
+            icon="tag"
             label="Product name"
             value={name}
             onChangeText={setName}
           />
-          <TextInput
-            mode="outlined"
+          <AppTextInput
+            icon="cash"
             label="Unit price"
             keyboardType="decimal-pad"
             value={price}
             onChangeText={setPrice}
           />
-          <TextInput
-            mode="outlined"
+          <AppTextInput
+            icon="counter"
             label="Quantity"
             keyboardType="number-pad"
             value={quantity}
             onChangeText={setQuantity}
           />
-          {error ? <HelperText type="error">{error}</HelperText> : null}
+          {error ? <ErrorText>{error}</ErrorText> : null}
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={onCancel}>Cancel</Button>
-          <Button onPress={save}>Save</Button>
+          <Button icon="close" onPress={onCancel}>
+            Cancel
+          </Button>
+          <Button mode="contained" icon="content-save" onPress={save}>
+            Save
+          </Button>
         </Dialog.Actions>
       </Dialog>
     </Portal>

@@ -14,11 +14,19 @@ import type { RootStackParamList } from "../navigation/RootNavigator";
 import { colors, spacing } from "../theme";
 import { formatDate, fromDateKey, todayKey } from "../utils/date";
 
-const STATUSES: { value: ReportStatus | "all"; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "draft", label: "Draft" },
-  { value: "generated", label: "Generated" },
-  { value: "submitted", label: "Submitted" },
+const STATUSES: {
+  value: ReportStatus | "all";
+  label: string;
+  icon: string;
+}[] = [
+  { value: "all", label: "All", icon: "format-list-bulleted" },
+  { value: "draft", label: "Draft", icon: "pencil-outline" },
+  { value: "generated", label: "Generated", icon: "file-pdf-box" },
+  {
+    value: "submitted",
+    label: "Submitted",
+    icon: "check-circle-outline",
+  },
 ];
 
 export function HistoryScreen() {
@@ -76,7 +84,7 @@ export function HistoryScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Report History" />
+      <AppHeader title="Report History" icon="history" />
       <View style={styles.filters}>
         <Searchbar
           placeholder="Search report number or date"
@@ -99,6 +107,7 @@ export function HistoryScreen() {
           {STATUSES.map((s) => (
             <Chip
               key={s.value}
+              icon={s.icon}
               selected={status === s.value}
               showSelectedCheck={false}
               onPress={() => setStatus(s.value)}
@@ -127,7 +136,7 @@ export function HistoryScreen() {
             }
           />
           {filtering ? (
-            <Button style={styles.reset} onPress={reset}>
+            <Button icon="filter-remove" style={styles.reset} onPress={reset}>
               Clear filters
             </Button>
           ) : null}

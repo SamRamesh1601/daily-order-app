@@ -16,7 +16,7 @@ import {
   ReportItem,
 } from "../db/reports";
 import type { RootStackParamList } from "../navigation/RootNavigator";
-import { colors, spacing } from "../theme";
+import { colors, spacing, theme } from "../theme";
 import { formatDate } from "../utils/date";
 import { totals } from "../utils/lines";
 import { formatMoney } from "../utils/money";
@@ -67,7 +67,11 @@ export function ReportSummaryScreen({
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Daily Summary" onBack={navigation.goBack} />
+      <AppHeader
+        title="Daily Summary"
+        icon="clipboard-check"
+        onBack={navigation.goBack}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="bodyMedium" style={styles.muted}>
           {locked
@@ -87,9 +91,17 @@ export function ReportSummaryScreen({
         <Surface elevation={0} style={styles.table}>
           <DataTable>
             <DataTable.Header>
-              <DataTable.Title style={styles.name}>Product</DataTable.Title>
-              <DataTable.Title numeric>Qty</DataTable.Title>
-              <DataTable.Title numeric style={styles.amount}>
+              <DataTable.Title style={styles.name} textStyle={styles.th}>
+                Product
+              </DataTable.Title>
+              <DataTable.Title numeric textStyle={styles.th}>
+                Qty
+              </DataTable.Title>
+              <DataTable.Title
+                numeric
+                style={styles.amount}
+                textStyle={styles.th}
+              >
                 Total
               </DataTable.Title>
             </DataTable.Header>
@@ -101,8 +113,14 @@ export function ReportSummaryScreen({
                     @ {money(item.priceMinor)}
                   </Text>
                 </View>
-                <DataTable.Cell numeric>{item.quantity}</DataTable.Cell>
-                <DataTable.Cell numeric style={styles.amount}>
+                <DataTable.Cell numeric textStyle={styles.td}>
+                  {item.quantity}
+                </DataTable.Cell>
+                <DataTable.Cell
+                  numeric
+                  style={styles.amount}
+                  textStyle={styles.td}
+                >
                   {money(item.priceMinor * item.quantity)}
                 </DataTable.Cell>
               </DataTable.Row>
@@ -128,7 +146,7 @@ export function ReportSummaryScreen({
           <Button
             mode="outlined"
             icon="pencil"
-            style={styles.flex}
+            contentStyle={styles.big}
             onPress={edit}
           >
             Edit Entries
@@ -136,7 +154,7 @@ export function ReportSummaryScreen({
           <Button
             mode="contained"
             icon="file-pdf-box"
-            style={styles.flex}
+            contentStyle={styles.big}
             onPress={generate}
           >
             Generate PDF
@@ -182,14 +200,18 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   muted: { color: colors.textSecondary },
+  th: {
+    ...theme.fonts.labelMedium,
+    color: colors.textSecondary,
+  },
+  td: { ...theme.fonts.bodyMedium },
+  big: { minHeight: 52 },
   actions: {
-    flexDirection: "row",
-    gap: spacing.md,
+    gap: spacing.sm,
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
   },
-  flex: { flex: 1 },
 });

@@ -5,8 +5,8 @@ import { FlatList, StyleSheet, View } from "react-native";
 import {
   Button,
   Chip,
-  IconButton,
-  Menu,
+  Divider,
+  Icon,
   Searchbar,
   Snackbar,
   Surface,
@@ -26,7 +26,7 @@ import {
   setProductActive,
   updateProduct,
 } from "../db/products";
-import { colors, spacing } from "../theme";
+import { colors, fontSizes, spacing, theme } from "../theme";
 import { CURRENCIES } from "../utils/currency";
 import { formatMoney } from "../utils/money";
 
@@ -40,7 +40,6 @@ export function ProductsScreen() {
   const [dialog, setDialog] = useState<ManagedProduct | null | undefined>(
     undefined,
   );
-  const [menuFor, setMenuFor] = useState<number | null>(null);
   const [removing, setRemoving] = useState<ManagedProduct | null>(null);
   const [message, setMessage] = useState("");
 
@@ -83,7 +82,6 @@ export function ProductsScreen() {
   };
 
   const toggle = async (product: ManagedProduct) => {
-    setMenuFor(null);
     try {
       await setProductActive(db, product.id, !product.active);
       await load();
@@ -106,7 +104,7 @@ export function ProductsScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Product Management" />
+      <AppHeader title="Products" icon="package-variant-closed" />
       <View style={styles.top}>
         <Searchbar
           placeholder="Search products"
@@ -136,53 +134,99 @@ export function ProductsScreen() {
           keyExtractor={(p) => String(p.id)}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
-            <Surface elevation={0} style={styles.row}>
-              <View style={styles.info}>
-                <Text variant="titleMedium">{item.name}</Text>
-                <Text variant="bodyMedium" style={styles.muted}>
-                  {formatMoney(item.priceMinor, organization.currency)}
-                </Text>
-                <Chip
-                  compact
-                  style={[
-                    styles.chip,
-                    item.active ? styles.active : styles.inactive,
-                  ]}
+    
+<Surface
+  elevation={1}
+  style={[
+    styles.card,
+    {
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.roundness * 3,
+    },
+  ]}
+>
+  <View style={styles.cardContent}>
+    {/* Product information */}
+    <View style={styles.topRow}>
+      <View style={styles.info}>
+        <Text
+          style={[
+            styles.itemName,
+            {
+              color: theme.colors.onSurface,
+              fontSize: fontSizes.listTitle,
+            },
+          ]}
+        >
+          {item.name}
+        </Text>
+
+        <Text
+          variant="titleLarge"
+          style={{ color: theme.colors.primary }}
+        >
+          {formatMoney(item.priceMinor, organization.currency)}
+        </Text>
+      </View>
+
+      {/* Visibility status */}
+      <View
+        style={[
+          styles.statusBadge,
+          {
+            backgroundColor: item.active
+              ? theme.colors.secondaryContainer
+              : theme.colors.surfaceVariant,
+          },
+        ]}
+      >
+        <Text
+          variant="labelMedium"
+          style={{
+            color: item.active
+              ? theme.colors.onSecondaryContainer
+              : theme.colors.onSurfaceVariant,
+          }}
+        >
+          {item.active ? "Active" : "Hidden"}
+        </Text>
+      </View>
+    </View>
+
+    <Divider
+      style={[
+        styles.divider,
+        { backgroundColor: theme.colors.outlineVariant },
+      ]}
+    />
+
+        <View style={styles.actions}>
+                <Button
+                  icon="pencil"
+                  accessibilityLabel={`Edit ${item.name}`}
+                  onPress={() => setDialog(item)}
                 >
-                  {item.active ? "Active" : "Inactive"}
-                </Chip>
-              </View>
-              <IconButton
-                icon="pencil"
-                accessibilityLabel={`Edit ${item.name}`}
-                onPress={() => setDialog(item)}
-              />
-              <Menu
-                visible={menuFor === item.id}
-                onDismiss={() => setMenuFor(null)}
-                anchor={
-                  <IconButton
-                    icon="dots-vertical"
-                    accessibilityLabel={`More actions for ${item.name}`}
-                    onPress={() => setMenuFor(item.id)}
-                  />
-                }
-              >
-                <Menu.Item
-                  leadingIcon={item.active ? "eye-off" : "eye"}
-                  title={item.active ? "Mark inactive" : "Mark active"}
+                  Edit
+                </Button>
+                <Button
+                  icon={item.active ? "eye-off" : "eye"}
+                  accessibilityLabel={`${item.active ? "Hide" : "Show"} ${item.name}`}
                   onPress={() => toggle(item)}
-                />
-                <Menu.Item
-                  leadingIcon="delete"
-                  title="Delete"
-                  onPress={() => {
-                    setMenuFor(null);
-                    setRemoving(item);
-                  }}
-                />
-              </Menu>
-            </Surface>
+                >
+                  {item.active ? "Hide" : "Show"}
+                </Button>
+                <Button
+                  icon="delete"
+                  textColor={colors.error}
+                  accessibilityLabel={`Delete ${item.name}`}
+                  onPress={() => setRemoving(item)}
+                >
+                  Delete
+                </Button>
+              </View>
+  </View>
+</Surface>
+
           )}
         />
       )}
@@ -199,7 +243,7 @@ export function ProductsScreen() {
       <ConfirmDialog
         visible={removing !== null}
         title="Delete product?"
-        message={`Delete "${removing?.name ?? ""}"? Past reports keep their lines. Mark it inactive instead to hide it from the product picker.`}
+        message={`Delete "${removing?.name ?? ""}"? Past reports keep their lines. Use Hide instead to remove it from the product picker.`}
         confirmLabel="Delete"
         onCancel={() => setRemoving(null)}
         onConfirm={remove}
@@ -228,18 +272,69 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 12,
-    paddingLeft: spacing.lg,
-    paddingVertical: spacing.sm,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
-  info: { flex: 1, gap: spacing.xs, alignItems: "flex-start" },
+  info: { gap: spacing.xs, alignItems: "flex-start" },
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+  },
   muted: { color: colors.textSecondary },
   chip: { alignSelf: "flex-start" },
   active: { backgroundColor: colors.primaryContainer },
   inactive: { backgroundColor: "#F3F4F6" },
+
+  topRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+
+  card: {
+    marginVertical: spacing.xs,
+    marginHorizontal: spacing.xs,
+    overflow: "hidden",
+  },
+
+  cardContent: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+
+  itemName: {
+    fontWeight: "normal",
+    lineHeight: 26,
+  },
+
+  statusBadge: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: 20,
+  },
+
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: spacing.md,
+  },
+
+  bottomRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+  },
+
+  visibilityInfo: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+
 });

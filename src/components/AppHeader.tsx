@@ -1,11 +1,18 @@
-import { Appbar } from "react-native-paper";
+import { View } from "react-native";
+import { Appbar, Icon } from "react-native-paper";
+import { colors } from "../theme";
 
-type Props = { title: string; onBack?: () => void };
+type Props = { title: string; icon?: string; onBack?: () => void };
 
-export function AppHeader({ title, onBack }: Props) {
+export function AppHeader({ title, icon, onBack }: Props) {
   return (
     <Appbar.Header elevated mode="small">
       {onBack ? <Appbar.BackAction onPress={onBack} /> : null}
+      {icon && !onBack ? (
+        <View style={{ marginLeft: 12, marginRight: 8 }}>
+          <Icon source={icon} size={28} color={colors.primary} />
+        </View>
+      ) : null}
       <Appbar.Content title={title} />
     </Appbar.Header>
   );

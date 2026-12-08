@@ -21,13 +21,16 @@ export function ConfirmDialog({
   return (
     <Portal>
       <Dialog visible={visible} onDismiss={onCancel}>
-        <Dialog.Title>{title}</Dialog.Title>
+        <Dialog.Icon icon="alert" color={colors.warning} size={40} />
+        <Dialog.Title style={{ textAlign: "center" }}>{title}</Dialog.Title>
         <Dialog.Content>
           <Text variant="bodyMedium">{message}</Text>
         </Dialog.Content>
         <Dialog.Actions>
-          <Button onPress={onCancel}>Cancel</Button>
-          <Button textColor={colors.error} onPress={onConfirm}>
+          <Button icon="close" onPress={onCancel}>
+            Cancel
+          </Button>
+          <Button icon="delete" textColor={colors.error} onPress={onConfirm}>
             {confirmLabel}
           </Button>
         </Dialog.Actions>

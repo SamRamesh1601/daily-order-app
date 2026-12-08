@@ -9,11 +9,9 @@ import {
 } from "react-native";
 import {
   Button,
-  HelperText,
   SegmentedButtons,
   Snackbar,
   Text,
-  TextInput,
   TouchableRipple,
   Icon,
 } from "react-native-paper";
@@ -28,6 +26,8 @@ import {
   OrganizationErrors,
   validateOrganization,
 } from "../utils/validateOrganization";
+import { AppTextInput } from "../components/AppTextInput";
+import { ErrorText } from "../components/ErrorText";
 
 type Props = {
   initial: Organization | null;
@@ -55,7 +55,6 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
   const [message, setMessage] = useState("");
 
   const field = (key: keyof typeof form) => ({
-    mode: "outlined" as const,
     value: form[key],
     onChangeText: (text: string) => {
       setForm((current) => ({ ...current, [key]: text }));
@@ -64,7 +63,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
   });
 
   const errorText = (key: keyof OrganizationErrors) =>
-    errors[key] ? <HelperText type="error">{errors[key]}</HelperText> : null;
+    errors[key] ? <ErrorText>{errors[key]}</ErrorText> : null;
 
   const chooseLogo = async () => {
     try {
@@ -113,6 +112,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
     <View style={styles.screen}>
       <AppHeader
         title={initial ? "Organization Profile" : "Organization Setup"}
+        icon="domain"
         onBack={onBack}
       />
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -120,7 +120,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <FormSection title="Organization Logo (optional)">
+          <FormSection title="Logo (optional)" icon="image">
             <View style={styles.logoRow}>
               <TouchableRipple
                 onPress={chooseLogo}
@@ -142,7 +142,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
                   Square image, shown on the PDF header.
                 </Text>
                 {logo ? (
-                  <Button compact onPress={() => setLogo(null)}>
+                  <Button compact icon="delete" onPress={() => setLogo(null)}>
                     Remove logo
                   </Button>
                 ) : null}
@@ -150,9 +150,10 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
             </View>
           </FormSection>
 
-          <FormSection title="Organization Details">
+          <FormSection title="Organization Details" icon="domain">
             <View>
-              <TextInput
+              <AppTextInput
+                icon="domain"
                 label="Organization name *"
                 {...field("name")}
                 error={!!errors.name}
@@ -160,7 +161,8 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
               {errorText("name")}
             </View>
             <View>
-              <TextInput
+              <AppTextInput
+                icon="phone"
                 label="Contact number *"
                 keyboardType="phone-pad"
                 {...field("contact")}
@@ -168,7 +170,8 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
               />
               {errorText("contact")}
             </View>
-            <TextInput
+            <AppTextInput
+              icon="map-marker"
               label="Address (optional)"
               multiline
               numberOfLines={4}
@@ -177,7 +180,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
             />
           </FormSection>
 
-          <FormSection title="Report Formatting">
+          <FormSection title="Report Formatting" icon="file-cog">
             <SegmentedButtons
               value={currency}
               onValueChange={(value) => setCurrency(value as CurrencyCode)}
@@ -186,7 +189,11 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
                 showSelectedCheck: false,
               }))}
             />
-            <TextInput label="Slogan (optional)" {...field("footer")} />
+            <AppTextInput
+              icon="format-quote-close"
+              label="Slogan (optional)"
+              {...field("footer")}
+            />
           </FormSection>
         </ScrollView>
         <View
@@ -197,6 +204,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
         >
           <Button
             mode="contained"
+            icon="content-save"
             onPress={save}
             loading={saving}
             disabled={saving}
@@ -242,5 +250,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
   },
-  button: { height: 48 },
+  button: { minHeight: 56 },
 });

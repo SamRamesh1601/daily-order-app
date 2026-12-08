@@ -18,40 +18,57 @@ export const colors = {
   background: "#F3F4F6",
   surface: "#FFFFFF",
   text: "#171717",
-  textSecondary: "#737373",
+  textSecondary: "#525252",
   border: "#E5E7EB",
   warning: "#D97706",
   warningContainer: "#FFEDE3",
   error: "#DC2626",
 } as const;
 
-const regular = { fontFamily: "Inter_400Regular", fontWeight: "400" as const };
-const medium = { fontFamily: "Inter_500Medium", fontWeight: "500" as const };
-const semibold = {
-  fontFamily: "Inter_600SemiBold",
-  fontWeight: "600" as const,
-};
-const bold = { fontFamily: "Inter_700Bold", fontWeight: "700" as const };
+// Larger than the Material 3 defaults, for comfortable reading at 40-45+.
+export const fontSizes = {
+  input: 18,
+  listTitle: 18,
+  listDescription: 16,
+  tab: 14,
+} as const;
+
+// Each weight is its own Inter file, so fontWeight stays "normal". A numeric
+// weight on a custom font can make some Android phones use the device font.
+const face = (fontFamily: string) => ({
+  fontFamily,
+  fontWeight: "normal" as const,
+});
+const regular = face("Inter_400Regular");
+const medium = face("Inter_500Medium");
+const semibold = face("Inter_600SemiBold");
+const bold = face("Inter_700Bold");
 
 const base = MD3LightTheme.fonts;
 
+const type = (
+  variant: (typeof base)["bodyLarge"],
+  weight: typeof regular,
+  fontSize: number,
+  lineHeight: number,
+) => ({ ...variant, ...weight, fontSize, lineHeight });
+
 const fonts: MD3Theme["fonts"] = {
-  ...base,
-  displayLarge: { ...base.displayLarge, ...bold },
-  displayMedium: { ...base.displayMedium, ...bold },
-  displaySmall: { ...base.displaySmall, ...bold },
-  headlineLarge: { ...base.headlineLarge, ...semibold },
-  headlineMedium: { ...base.headlineMedium, ...semibold },
-  headlineSmall: { ...base.headlineSmall, ...semibold },
-  titleLarge: { ...base.titleLarge, ...semibold },
-  titleMedium: { ...base.titleMedium, ...semibold },
-  titleSmall: { ...base.titleSmall, ...semibold },
-  labelLarge: { ...base.labelLarge, ...semibold },
-  labelMedium: { ...base.labelMedium, ...medium },
-  labelSmall: { ...base.labelSmall, ...medium },
-  bodyLarge: { ...base.bodyLarge, ...regular },
-  bodyMedium: { ...base.bodyMedium, ...regular },
-  bodySmall: { ...base.bodySmall, ...regular },
+  displayLarge: type(base.displayLarge, bold, 57, 68),
+  displayMedium: type(base.displayMedium, bold, 45, 54),
+  displaySmall: type(base.displaySmall, bold, 38, 46),
+  headlineLarge: type(base.headlineLarge, semibold, 34, 42),
+  headlineMedium: type(base.headlineMedium, semibold, 32, 40),
+  headlineSmall: type(base.headlineSmall, semibold, 26, 34),
+  titleLarge: type(base.titleLarge, semibold, 23, 30),
+  titleMedium: type(base.titleMedium, semibold, 19, 26),
+  titleSmall: type(base.titleSmall, semibold, 17, 24),
+  labelLarge: type(base.labelLarge, semibold, 17, 24),
+  labelMedium: type(base.labelMedium, medium, 15, 20),
+  labelSmall: type(base.labelSmall, medium, 14, 20),
+  bodyLarge: type(base.bodyLarge, regular, 18, 26),
+  bodyMedium: type(base.bodyMedium, regular, 17, 24),
+  bodySmall: type(base.bodySmall, regular, 15, 22),
   default: { ...base.default, ...regular },
 };
 

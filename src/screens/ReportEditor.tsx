@@ -128,18 +128,27 @@ export function ReportEditor({
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Daily Order Report" onBack={onBack} />
+      <AppHeader
+        title="Daily Order Report"
+        icon="file-document"
+        onBack={onBack}
+      />
       <View style={styles.meta}>
         <View style={styles.flex}>
           <Text variant="labelLarge">
-            {formatDate(date)} • {number}
+            {formatDate(date)}
           </Text>
-          <Text variant="bodySmall" style={styles.muted}>
-            Saved automatically
+          <Text variant="labelSmall" style={styles.muted}>
+            {number}
           </Text>
         </View>
         {onPickDate ? (
-          <Button compact icon="calendar-edit" onPress={onPickDate}>
+          <Button
+            compact
+            icon="calendar-edit"
+            mode="outlined"
+            onPress={onPickDate}
+          >
             Change date
           </Button>
         ) : null}
@@ -154,6 +163,7 @@ export function ReportEditor({
           />
           <Button
             mode="contained"
+            icon="eye"
             style={styles.viewLocked}
             onPress={() =>
               navigation.navigate("PdfPreview", { reportId: report.id })
@@ -162,7 +172,11 @@ export function ReportEditor({
             View Report
           </Button>
           {onPickDate ? (
-            <Button style={styles.chooseDate} onPress={onPickDate}>
+            <Button
+              icon="calendar"
+              style={styles.chooseDate}
+              onPress={onPickDate}
+            >
               Choose another date
             </Button>
           ) : null}
@@ -201,9 +215,9 @@ export function ReportEditor({
               { paddingBottom: spacing.md + (onBack ? insets.bottom : 0) },
             ]}
           >
-            <View style={styles.flex}>
-              <Text variant="labelSmall" style={styles.muted}>
-                {summary.types} TYPES • {summary.quantity} UNITS
+            <View>
+              <Text variant="labelMedium" style={styles.muted}>
+                {summary.types} types • {summary.quantity} units
               </Text>
               <Text variant="headlineSmall">
                 {formatMoney(summary.totalMinor, organization.currency)}
@@ -211,10 +225,12 @@ export function ReportEditor({
             </View>
             <Button
               mode="contained"
+              icon="clipboard-check"
+              contentStyle={styles.big}
               disabled={items.length === 0}
               onPress={openSummary}
             >
-              Review Summary
+              Create Bill
             </Button>
           </View>
         </KeyboardAvoidingView>
@@ -267,15 +283,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   content: { padding: spacing.lg, gap: spacing.md },
+  big: { minHeight: 56 },
   footer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
+    gap: spacing.sm,
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between"
   },
   flex: { flex: 1 },
   muted: { color: colors.textSecondary },
