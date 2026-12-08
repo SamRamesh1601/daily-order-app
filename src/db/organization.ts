@@ -3,28 +3,27 @@ import type { CurrencyCode } from '../utils/currency';
 
 export type Organization = {
   name: string;
-  address: string;
+  address: string; // optional: empty string when not given
   contact: string;
-  headOffice: string;
   currency: CurrencyCode;
-  footer: string;
+  footer: string; // shown as the "Slogan" in the app
   logoFile: string | null;
 };
 
 export function getOrganization(db: SQLiteDatabase) {
   return db.getFirstAsync<Organization>(
-    `SELECT name, address, contact, head_office AS headOffice, currency, footer, logo_file AS logoFile
+    `SELECT name, address, contact, currency, footer, logo_file AS logoFile
      FROM organization WHERE id = 1`,
   );
 }
 
 export async function saveOrganization(db: SQLiteDatabase, o: Organization) {
   await db.runAsync(
-    `INSERT INTO organization (id, name, address, contact, head_office, currency, footer, logo_file)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO organization (id, name, address, contact, currency, footer, logo_file)
+     VALUES (1, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET name = excluded.name, address = excluded.address,
-       contact = excluded.contact, head_office = excluded.head_office, currency = excluded.currency,
+       contact = excluded.contact, currency = excluded.currency,
        footer = excluded.footer, logo_file = excluded.logo_file`,
-    [o.name, o.address, o.contact, o.headOffice, o.currency, o.footer, o.logoFile],
+    [o.name, o.address, o.contact, o.currency, o.footer, o.logoFile],
   );
 }

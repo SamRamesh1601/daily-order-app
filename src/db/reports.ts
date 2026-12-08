@@ -91,3 +91,17 @@ export async function deleteItem(db: SQLiteDatabase, reportId: number, itemId: n
   const result = await db.runAsync(`DELETE FROM report_items WHERE id = ? AND ${UNLOCKED}`, [itemId]);
   if (result.changes > 0) await backToDraft(db, reportId);
 }
+
+/** Marks the PDF as made. Does nothing for a submitted (locked) report. */
+export async function markGenerated(db: SQLiteDatabase, reportId: number) {
+  await db.runAsync(`UPDATE reports SET status = 'generated' WHERE id = ? AND status IN ('draft', 'generated')`, [reportId]);
+}
+
+/** Locks a report whose PDF was generated. Returns false if it was not in the generated state. */
+export async function markSubmitted(db: SQLiteDatabase, reportId: number) {
+  const result = await db.runAsync(
+    `UPDATE reports SET status = 'submitted', submitted_at = ? WHERE id = ? AND status = 'generated'`,
+    [new Date().toISOString(), reportId],
+  );
+  return result.changes > 0;
+}

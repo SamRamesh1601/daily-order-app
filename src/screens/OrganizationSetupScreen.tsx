@@ -24,7 +24,6 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
     name: initial?.name ?? '',
     address: initial?.address ?? '',
     contact: initial?.contact ?? '',
-    headOffice: initial?.headOffice ?? '',
     footer: initial?.footer ?? '',
   });
   const [currency, setCurrency] = useState<CurrencyCode>(initial?.currency ?? 'INR');
@@ -72,7 +71,6 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
         name: form.name.trim(),
         address: form.address.trim(),
         contact: form.contact.trim(),
-        headOffice: form.headOffice.trim(),
         footer: form.footer.trim(),
         currency,
         logoFile,
@@ -112,17 +110,10 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
               <TextInput label="Organization name *" {...field('name')} error={!!errors.name} />
               {errorText('name')}
             </View>
-            <View>
-              <TextInput label="Address *" multiline numberOfLines={2} {...field('address')} error={!!errors.address} />
-              {errorText('address')}
-            </View>
+            <TextInput label="Address (optional)" multiline numberOfLines={2} {...field('address')} />
             <View>
               <TextInput label="Contact number *" keyboardType="phone-pad" {...field('contact')} error={!!errors.contact} />
               {errorText('contact')}
-            </View>
-            <View>
-              <TextInput label="Head Office information *" {...field('headOffice')} error={!!errors.headOffice} />
-              {errorText('headOffice')}
             </View>
           </FormSection>
 
@@ -132,7 +123,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
               onValueChange={(value) => setCurrency(value as CurrencyCode)}
               buttons={CURRENCIES.map((c) => ({ ...c, showSelectedCheck: false }))}
             />
-            <TextInput label="Report footer text (optional)" {...field('footer')} />
+            <TextInput label="Slogan (optional)" {...field('footer')} />
           </FormSection>
         </ScrollView>
         <View style={[styles.actions, { paddingBottom: spacing.md + insets.bottom }]}>

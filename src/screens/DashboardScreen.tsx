@@ -22,7 +22,7 @@ const TODAY_STATES = {
   none: { title: 'No report created today', action: 'Create Daily Report', icon: 'plus-circle' },
   draft: { title: 'Draft in progress', action: 'Resume Draft Report', icon: 'file-document-edit' },
   generated: { title: 'PDF generated', action: 'Preview & Share PDF', icon: 'share-variant' },
-  submitted: { title: 'Submitted to Head Office', action: 'View Locked Report', icon: 'lock' },
+  submitted: { title: 'Marked as submitted', action: 'View Locked Report', icon: 'lock' },
 };
 
 export function DashboardScreen() {
@@ -55,11 +55,11 @@ export function DashboardScreen() {
     }, [db]),
   );
 
-  // Drafts open in the editor; generated and submitted reports open in the summary.
+  // Drafts open in the editor; generated and submitted reports open in the PDF preview.
   const openReport = (report: ReportSummary) =>
     report.status === 'draft'
       ? navigation.navigate('ReportEntry', { reportId: report.id })
-      : navigation.navigate('ReportSummary', { reportId: report.id });
+      : navigation.navigate('PdfPreview', { reportId: report.id });
 
   const { todayReport, previous, monthCount, monthSubmitted } = summarizeDashboard(reports, today);
   const status = todayReport?.status ?? 'none';

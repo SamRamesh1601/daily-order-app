@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader } from '../components/AppHeader';
 import { ReportStatusChip } from '../components/ReportStatusChip';
 import { useOrganization } from '../context/OrganizationContext';
-import { getReport, listItems, Report, ReportItem } from '../db/reports';
+import { getReport, listItems, markGenerated, Report, ReportItem } from '../db/reports';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, spacing } from '../theme';
 import { formatDate } from '../utils/date';
@@ -39,6 +39,18 @@ export function ReportSummaryScreen({ navigation, route }: NativeStackScreenProp
   const summary = totals(items);
   const locked = report?.status === 'submitted';
   const money = (minor: number) => formatMoney(minor, organization.currency);
+  const generate = async () => {
+    if (items.length === 0) {
+      setMessage('Add at least one product first');
+      return;
+    }
+    try {
+      await markGenerated(db, reportId);
+      navigation.navigate('PdfPreview', { reportId });
+    } catch {
+      setMessage('Could not generate the PDF. Please try again.');
+    }
+  };
   const edit = () => (fromEditor ? navigation.goBack() : navigation.replace('ReportEntry', { reportId }));
 
   return (
@@ -85,7 +97,7 @@ export function ReportSummaryScreen({ navigation, route }: NativeStackScreenProp
       {report && !locked ? (
         <View style={[styles.actions, { paddingBottom: spacing.md + insets.bottom }]}>
           <Button mode="outlined" icon="pencil" style={styles.flex} onPress={edit}>Edit Entries</Button>
-          <Button mode="contained" icon="file-pdf-box" style={styles.flex} onPress={() => setMessage('PDF generation arrives in Section 5')}>
+          <Button mode="contained" icon="file-pdf-box" style={styles.flex} onPress={generate}>
             Generate PDF
           </Button>
         </View>
