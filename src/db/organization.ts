@@ -1,5 +1,5 @@
-import type { SQLiteDatabase } from 'expo-sqlite';
-import type { CurrencyCode } from '../utils/currency';
+import type { SQLiteDatabase } from "expo-sqlite";
+import type { CurrencyCode } from "../utils/currency";
 
 export type Organization = {
   name: string;

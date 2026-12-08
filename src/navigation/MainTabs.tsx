@@ -1,13 +1,16 @@
-import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { StyleSheet, View } from 'react-native';
-import { FAB, Icon, Text, TouchableRipple } from 'react-native-paper';
-import { DashboardScreen } from '../screens/DashboardScreen';
-import { HistoryScreen } from '../screens/HistoryScreen';
-import { ProductsScreen } from '../screens/ProductsScreen';
-import { SettingsScreen } from '../screens/SettingsScreen';
-import { colors, spacing } from '../theme';
-import type { RootStackParamList } from './RootNavigator';
+import {
+  BottomTabBarProps,
+  createBottomTabNavigator,
+} from "@react-navigation/bottom-tabs";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { StyleSheet, View } from "react-native";
+import { FAB, Icon, Text, TouchableRipple } from "react-native-paper";
+import { DashboardScreen } from "../screens/DashboardScreen";
+import { HistoryScreen } from "../screens/HistoryScreen";
+import { ProductsScreen } from "../screens/ProductsScreen";
+import { SettingsScreen } from "../screens/SettingsScreen";
+import { colors, spacing } from "../theme";
+import type { RootStackParamList } from "./RootNavigator";
 
 export type MainTabParamList = {
   Dashboard: undefined;
@@ -19,10 +22,30 @@ export type MainTabParamList = {
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const tabs = [
-  { name: 'Dashboard', label: 'Dashboard', icon: 'view-dashboard', component: DashboardScreen },
-  { name: 'History', label: 'History', icon: 'history', component: HistoryScreen },
-  { name: 'Products', label: 'Products', icon: 'package-variant-closed', component: ProductsScreen },
-  { name: 'Settings', label: 'Settings', icon: 'cog', component: SettingsScreen },
+  {
+    name: "Dashboard",
+    label: "Dashboard",
+    icon: "view-dashboard",
+    component: DashboardScreen,
+  },
+  {
+    name: "History",
+    label: "History",
+    icon: "history",
+    component: HistoryScreen,
+  },
+  {
+    name: "Products",
+    label: "Products",
+    icon: "package-variant-closed",
+    component: ProductsScreen,
+  },
+  {
+    name: "Settings",
+    label: "Settings",
+    icon: "cog",
+    component: SettingsScreen,
+  },
 ] as const;
 
 /** Four tabs with a centred button that opens the New Report stack screen. */
@@ -39,13 +62,22 @@ function TabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
         onPress={() => {
-          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+          const event = navigation.emit({
+            type: "tabPress",
+            target: route.key,
+            canPreventDefault: true,
+          });
+          if (!focused && !event.defaultPrevented)
+            navigation.navigate(route.name);
         }}
       >
         <View style={styles.itemInner}>
-          <View style={[styles.pill, focused && styles.pillActive]}>{tabBarIcon?.({ focused, color, size: 24 })}</View>
-          <Text variant="labelMedium" style={{ color }}>{title ?? route.name}</Text>
+          <View style={[styles.pill, focused && styles.pillActive]}>
+            {tabBarIcon?.({ focused, color, size: 24 })}
+          </View>
+          <Text variant="labelMedium" style={{ color }}>
+            {title ?? route.name}
+          </Text>
         </View>
       </TouchableRipple>
     );
@@ -67,7 +99,11 @@ function TabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
           color="#FFFFFF"
           accessibilityLabel="New report"
           style={styles.fab}
-          onPress={() => navigation.getParent<NativeStackNavigationProp<RootStackParamList>>()?.navigate('NewReport')}
+          onPress={() =>
+            navigation
+              .getParent<NativeStackNavigationProp<RootStackParamList>>()
+              ?.navigate("NewReport")
+          }
         />
       </View>
     </View>
@@ -76,7 +112,10 @@ function TabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
 
 export function MainTabs() {
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} />}>
+    <Tab.Navigator
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <TabBar {...props} />}
+    >
       {tabs.map(({ name, label, icon, component }) => (
         <Tab.Screen
           key={name}
@@ -84,7 +123,9 @@ export function MainTabs() {
           component={component}
           options={{
             title: label,
-            tabBarIcon: ({ color, size }) => <Icon source={icon} color={color} size={size} />,
+            tabBarIcon: ({ color, size }) => (
+              <Icon source={icon} color={color} size={size} />
+            ),
           }}
         />
       ))}
@@ -93,13 +134,34 @@ export function MainTabs() {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
-  row: { flexDirection: 'row', alignItems: 'center', paddingTop: spacing.sm, paddingBottom: spacing.md },
+  bar: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+  },
   item: { flex: 1, borderRadius: 16 },
-  itemInner: { alignItems: 'center', gap: spacing.xs },
-  pill: { width: 56, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  itemInner: { alignItems: "center", gap: spacing.xs },
+  pill: {
+    width: 56,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   pillActive: { backgroundColor: colors.primaryContainer },
   fabGap: { width: 72 },
-  fabWrap: { position: 'absolute', left: 0, right: 0, top: -28, alignItems: 'center' },
+  fabWrap: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: -28,
+    alignItems: "center",
+  },
   fab: { backgroundColor: colors.primary, borderRadius: 18 },
 });

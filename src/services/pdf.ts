@@ -1,31 +1,42 @@
-import { File, Paths } from 'expo-file-system';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
-import type { Organization } from '../db/organization';
-import type { Report, ReportItem } from '../db/reports';
-import { formatDate } from '../utils/date';
-import { totals } from '../utils/lines';
-import { formatMoney } from '../utils/money';
+import { File, Paths } from "expo-file-system";
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
+import type { Organization } from "../db/organization";
+import type { Report, ReportItem } from "../db/reports";
+import { formatDate } from "../utils/date";
+import { totals } from "../utils/lines";
+import { formatMoney } from "../utils/money";
 
 // A4 portrait at 72 PPI.
 const PAGE = { width: 595, height: 842 };
 
 const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 async function logoDataUri(fileName: string | null) {
   if (!fileName) return null;
   try {
     const base64 = await new File(Paths.document, fileName).base64();
-    const mime = fileName.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+    const mime = fileName.toLowerCase().endsWith(".png")
+      ? "image/png"
+      : "image/jpeg";
     return `data:${mime};base64,${base64}`;
   } catch {
     return null; // a missing logo must not block the report
   }
 }
 
-export async function buildReportHtml(organization: Organization, report: Report, items: ReportItem[]) {
-  const money = (minor: number) => escapeHtml(formatMoney(minor, organization.currency));
+export async function buildReportHtml(
+  organization: Organization,
+  report: Report,
+  items: ReportItem[],
+) {
+  const money = (minor: number) =>
+    escapeHtml(formatMoney(minor, organization.currency));
   const summary = totals(items);
   const logo = await logoDataUri(organization.logoFile);
 
@@ -38,7 +49,7 @@ export async function buildReportHtml(organization: Organization, report: Report
         <td class="num strong">${money(item.priceMinor * item.quantity)}</td>
       </tr>`,
     )
-    .join('');
+    .join("");
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,10 +77,10 @@ export async function buildReportHtml(organization: Organization, report: Report
   .foot { margin-top: 36px; padding-top: 10px; border-top: 1px solid #E5E7EB; text-align: center; color: #737373; font-size: 11px; page-break-inside: avoid; }
 </style></head><body>
   <div class="head">
-    ${logo ? `<img class="logo" src="${logo}" />` : ''}
+    ${logo ? `<img class="logo" src="${logo}" />` : ""}
     <div>
       <div class="org">${escapeHtml(organization.name)}</div>
-      ${organization.address ? `<div class="muted">${escapeHtml(organization.address)}</div>` : ''}
+      ${organization.address ? `<div class="muted">${escapeHtml(organization.address)}</div>` : ""}
       <div class="muted">Tel: ${escapeHtml(organization.contact)}</div>
     </div>
   </div>
@@ -86,12 +97,16 @@ export async function buildReportHtml(organization: Organization, report: Report
     <div><div class="label">${summary.types} product types • ${summary.quantity} total units</div><div class="value" style="font-size:14px">GRAND TOTAL</div></div>
     <div class="amount">${money(summary.totalMinor)}</div>
   </div>
-  ${organization.footer ? `<div class="foot">${escapeHtml(organization.footer)}</div>` : ''}
+  ${organization.footer ? `<div class="foot">${escapeHtml(organization.footer)}</div>` : ""}
 </body></html>`;
 }
 
 /** Makes the real PDF and gives it the report number as its file name, so the share sheet shows a clear name. */
-async function createPdfFile(organization: Organization, report: Report, items: ReportItem[]) {
+async function createPdfFile(
+  organization: Organization,
+  report: Report,
+  items: ReportItem[],
+) {
   const html = await buildReportHtml(organization, report, items);
   const { uri } = await Print.printToFileAsync({ html, ...PAGE });
   const target = new File(Paths.cache, `${report.number}.pdf`);
@@ -100,13 +115,26 @@ async function createPdfFile(organization: Organization, report: Report, items: 
   return target.uri;
 }
 
-export async function sharePdf(organization: Organization, report: Report, items: ReportItem[]) {
-  if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device');
+export async function sharePdf(
+  organization: Organization,
+  report: Report,
+  items: ReportItem[],
+) {
+  if (!(await Sharing.isAvailableAsync()))
+    throw new Error("Sharing is not available on this device");
   const uri = await createPdfFile(organization, report, items);
-  await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: `Share ${report.number}`, UTI: 'com.adobe.pdf' });
+  await Sharing.shareAsync(uri, {
+    mimeType: "application/pdf",
+    dialogTitle: `Share ${report.number}`,
+    UTI: "com.adobe.pdf",
+  });
 }
 
-export async function printPdf(organization: Organization, report: Report, items: ReportItem[]) {
+export async function printPdf(
+  organization: Organization,
+  report: Report,
+  items: ReportItem[],
+) {
   const html = await buildReportHtml(organization, report, items);
   await Print.printAsync({ html, ...PAGE });
 }

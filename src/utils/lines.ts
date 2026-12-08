@@ -1,4 +1,4 @@
-import type { LineInput } from '../db/reports';
+import type { LineInput } from "../db/reports";
 
 export function parsePrice(text: string) {
   const value = text.trim();

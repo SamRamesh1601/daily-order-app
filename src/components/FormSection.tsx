@@ -1,9 +1,15 @@
-import type { ReactNode } from 'react';
-import { StyleSheet } from 'react-native';
-import { Surface, Text } from 'react-native-paper';
-import { colors, spacing } from '../theme';
+import type { ReactNode } from "react";
+import { StyleSheet } from "react-native";
+import { Surface, Text } from "react-native-paper";
+import { colors, spacing } from "../theme";
 
-export function FormSection({ title, children }: { title: string; children: ReactNode }) {
+export function FormSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <Surface elevation={0} style={styles.section}>
       <Text variant="titleSmall">{title}</Text>
@@ -13,5 +19,12 @@ export function FormSection({ title, children }: { title: string; children: Reac
 }
 
 const styles = StyleSheet.create({
-  section: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: spacing.lg, gap: spacing.md },
+  section: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
 });

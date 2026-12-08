@@ -1,15 +1,33 @@
-import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
-import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, HelperText, SegmentedButtons, Snackbar, Text, TextInput, TouchableRipple, Icon } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppHeader } from '../components/AppHeader';
-import { FormSection } from '../components/FormSection';
-import { Organization, saveOrganization } from '../db/organization';
-import { deleteLogo, logoUri, pickLogo, storeLogo } from '../services/logo';
-import { colors, spacing } from '../theme';
-import { CURRENCIES, CurrencyCode } from '../utils/currency';
-import { OrganizationErrors, validateOrganization } from '../utils/validateOrganization';
+import { useSQLiteContext } from "expo-sqlite";
+import { useState } from "react";
+import {
+  Image,
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import {
+  Button,
+  HelperText,
+  SegmentedButtons,
+  Snackbar,
+  Text,
+  TextInput,
+  TouchableRipple,
+  Icon,
+} from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AppHeader } from "../components/AppHeader";
+import { FormSection } from "../components/FormSection";
+import { Organization, saveOrganization } from "../db/organization";
+import { deleteLogo, logoUri, pickLogo, storeLogo } from "../services/logo";
+import { colors, spacing } from "../theme";
+import { CURRENCIES, CurrencyCode } from "../utils/currency";
+import {
+  OrganizationErrors,
+  validateOrganization,
+} from "../utils/validateOrganization";
 
 type Props = {
   initial: Organization | null;
@@ -21,19 +39,23 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [form, setForm] = useState({
-    name: initial?.name ?? '',
-    address: initial?.address ?? '',
-    contact: initial?.contact ?? '',
-    footer: initial?.footer ?? '',
+    name: initial?.name ?? "",
+    address: initial?.address ?? "",
+    contact: initial?.contact ?? "",
+    footer: initial?.footer ?? "",
   });
-  const [currency, setCurrency] = useState<CurrencyCode>(initial?.currency ?? 'INR');
-  const [logo, setLogo] = useState(initial?.logoFile ? logoUri(initial.logoFile) : null);
+  const [currency, setCurrency] = useState<CurrencyCode>(
+    initial?.currency ?? "INR",
+  );
+  const [logo, setLogo] = useState(
+    initial?.logoFile ? logoUri(initial.logoFile) : null,
+  );
   const [errors, setErrors] = useState<OrganizationErrors>({});
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
 
   const field = (key: keyof typeof form) => ({
-    mode: 'outlined' as const,
+    mode: "outlined" as const,
     value: form[key],
     onChangeText: (text: string) => {
       setForm((current) => ({ ...current, [key]: text }));
@@ -49,7 +71,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
       const uri = await pickLogo();
       if (uri) setLogo(uri);
     } catch {
-      setMessage('Could not open the photo library');
+      setMessage("Could not open the photo library");
     }
   };
 
@@ -57,7 +79,7 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
     const found = validateOrganization(form);
     setErrors(found);
     if (Object.keys(found).length > 0) {
-      setMessage('Please correct the highlighted fields');
+      setMessage("Please correct the highlighted fields");
       return;
     }
     setSaving(true);
@@ -65,7 +87,10 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
       const oldFile = initial?.logoFile ?? null;
       let logoFile: string | null = null;
       if (logo) {
-        logoFile = oldFile && logo === logoUri(oldFile) ? oldFile : await storeLogo(logo);
+        logoFile =
+          oldFile && logo === logoUri(oldFile)
+            ? oldFile
+            : await storeLogo(logo);
       }
       const organization: Organization = {
         name: form.name.trim(),
@@ -79,72 +104,143 @@ export function OrganizationSetupScreen({ initial, onSaved, onBack }: Props) {
       if (oldFile && oldFile !== logoFile) deleteLogo(oldFile);
       onSaved(organization);
     } catch {
-      setMessage('Could not save. Please try again.');
+      setMessage("Could not save. Please try again.");
       setSaving(false);
     }
   };
 
   return (
     <View style={styles.screen}>
-      <AppHeader title={initial ? 'Organization Profile' : 'Organization Setup'} onBack={onBack} />
+      <AppHeader
+        title={initial ? "Organization Profile" : "Organization Setup"}
+        onBack={onBack}
+      />
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
           <FormSection title="Organization Logo (optional)">
             <View style={styles.logoRow}>
-              <TouchableRipple onPress={chooseLogo} style={styles.logoBox} accessibilityLabel="Choose organization logo">
+              <TouchableRipple
+                onPress={chooseLogo}
+                style={styles.logoBox}
+                accessibilityLabel="Choose organization logo"
+              >
                 {logo ? (
                   <Image source={{ uri: logo }} style={styles.logoImage} />
                 ) : (
-                  <Icon source="image-plus" size={28} color={colors.textSecondary} />
+                  <Icon
+                    source="image-plus"
+                    size={28}
+                    color={colors.textSecondary}
+                  />
                 )}
               </TouchableRipple>
               <View style={styles.flex}>
-                <Text variant="bodySmall" style={styles.hint}>Square image, shown on the PDF header.</Text>
-                {logo ? <Button compact onPress={() => setLogo(null)}>Remove logo</Button> : null}
+                <Text variant="bodySmall" style={styles.hint}>
+                  Square image, shown on the PDF header.
+                </Text>
+                {logo ? (
+                  <Button compact onPress={() => setLogo(null)}>
+                    Remove logo
+                  </Button>
+                ) : null}
               </View>
             </View>
           </FormSection>
 
           <FormSection title="Organization Details">
             <View>
-              <TextInput label="Organization name *" {...field('name')} error={!!errors.name} />
-              {errorText('name')}
+              <TextInput
+                label="Organization name *"
+                {...field("name")}
+                error={!!errors.name}
+              />
+              {errorText("name")}
             </View>
-            <TextInput label="Address (optional)" multiline numberOfLines={2} {...field('address')} />
             <View>
-              <TextInput label="Contact number *" keyboardType="phone-pad" {...field('contact')} error={!!errors.contact} />
-              {errorText('contact')}
+              <TextInput
+                label="Contact number *"
+                keyboardType="phone-pad"
+                {...field("contact")}
+                error={!!errors.contact}
+              />
+              {errorText("contact")}
             </View>
+            <TextInput
+              label="Address (optional)"
+              multiline
+              numberOfLines={4}
+              style={{ minHeight: 100 }}
+              {...field("address")}
+            />
           </FormSection>
 
           <FormSection title="Report Formatting">
             <SegmentedButtons
               value={currency}
               onValueChange={(value) => setCurrency(value as CurrencyCode)}
-              buttons={CURRENCIES.map((c) => ({ ...c, showSelectedCheck: false }))}
+              buttons={CURRENCIES.map((c) => ({
+                ...c,
+                showSelectedCheck: false,
+              }))}
             />
-            <TextInput label="Slogan (optional)" {...field('footer')} />
+            <TextInput label="Slogan (optional)" {...field("footer")} />
           </FormSection>
         </ScrollView>
-        <View style={[styles.actions, { paddingBottom: spacing.md + insets.bottom }]}>
-          <Button mode="contained" onPress={save} loading={saving} disabled={saving} contentStyle={styles.button}>
-            {initial ? 'Save Changes' : 'Save & Continue'}
+        <View
+          style={[
+            styles.actions,
+            { paddingBottom: spacing.md + insets.bottom },
+          ]}
+        >
+          <Button
+            mode="contained"
+            onPress={save}
+            loading={saving}
+            disabled={saving}
+            contentStyle={styles.button}
+          >
+            {initial ? "Save Changes" : "Save & Continue"}
           </Button>
         </View>
       </KeyboardAvoidingView>
-      <Snackbar visible={!!message} onDismiss={() => setMessage('')} duration={3000}>{message}</Snackbar>
+      <Snackbar
+        visible={!!message}
+        onDismiss={() => setMessage("")}
+        duration={3000}
+      >
+        {message}
+      </Snackbar>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  flex: { flex: 1, alignItems: 'flex-start' },
+  flex: { flex: 1, alignItems: "flex-start" },
   content: { padding: spacing.lg, gap: spacing.lg },
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  logoBox: { width: 80, height: 80, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.textSecondary, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  logoRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg },
+  logoBox: {
+    width: 80,
+    height: 80,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: colors.textSecondary,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
   logoImage: { width: 80, height: 80 },
   hint: { color: colors.textSecondary },
-  actions: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  actions: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+  },
   button: { height: 48 },
 });

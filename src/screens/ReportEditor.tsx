@@ -1,26 +1,41 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { AppState, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
-import { Button, Snackbar, Text } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AddProductForm } from '../components/AddProductForm';
-import { AppHeader } from '../components/AppHeader';
-import { ConfirmDialog } from '../components/ConfirmDialog';
-import { EditLineDialog } from '../components/EditLineDialog';
-import { EmptyState } from '../components/EmptyState';
-import { ProductCard } from '../components/ProductCard';
-import { useOrganization } from '../context/OrganizationContext';
-import { listActiveProducts, Product, saveProductIfNew } from '../db/products';
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useSQLiteContext } from "expo-sqlite";
+import { useCallback, useState } from "react";
 import {
-  addItem, changeQuantity, deleteItem, getReport, getReportByDate, LineInput, listItems, Report, ReportItem, updateItem,
-} from '../db/reports';
-import type { RootStackParamList } from '../navigation/RootNavigator';
-import { colors, spacing } from '../theme';
-import { formatDate, reportNumber, todayKey } from '../utils/date';
-import { totals } from '../utils/lines';
-import { formatMoney } from '../utils/money';
+  AppState,
+  KeyboardAvoidingView,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import { Button, Snackbar, Text } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AddProductForm } from "../components/AddProductForm";
+import { AppHeader } from "../components/AppHeader";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { EditLineDialog } from "../components/EditLineDialog";
+import { EmptyState } from "../components/EmptyState";
+import { ProductCard } from "../components/ProductCard";
+import { useOrganization } from "../context/OrganizationContext";
+import { listActiveProducts, Product, saveProductIfNew } from "../db/products";
+import {
+  addItem,
+  changeQuantity,
+  deleteItem,
+  getReport,
+  getReportByDate,
+  LineInput,
+  listItems,
+  Report,
+  ReportItem,
+  updateItem,
+} from "../db/reports";
+import type { RootStackParamList } from "../navigation/RootNavigator";
+import { colors, spacing } from "../theme";
+import { formatDate, reportNumber, todayKey } from "../utils/date";
+import { totals } from "../utils/lines";
+import { formatMoney } from "../utils/money";
 
 type EditorProps = {
   /** Open one specific report. Without it, the report for `date` is used. */
@@ -32,9 +47,15 @@ type EditorProps = {
   onBack?: () => void;
 };
 
-export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }: EditorProps) {
+export function ReportEditor({
+  reportId,
+  date: chosenDate,
+  onPickDate,
+  onBack,
+}: EditorProps) {
   const db = useSQLiteContext();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { organization } = useOrganization();
   const insets = useSafeAreaInsets();
   const [report, setReport] = useState<Report | null>(null);
@@ -42,17 +63,20 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
   const [products, setProducts] = useState<Product[]>([]);
   const [editing, setEditing] = useState<ReportItem | null>(null);
   const [removing, setRemoving] = useState<ReportItem | null>(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
 
   const load = useCallback(
     async (id = reportId) => {
       try {
-        const found = id === undefined ? await getReportByDate(db, chosenDate ?? todayKey()) : await getReport(db, id);
+        const found =
+          id === undefined
+            ? await getReportByDate(db, chosenDate ?? todayKey())
+            : await getReport(db, id);
         setItems(found ? await listItems(db, found.id) : []);
         setReport(found);
         setProducts(await listActiveProducts(db));
       } catch {
-        setMessage('Could not load the report');
+        setMessage("Could not load the report");
       }
     },
     [db, reportId, chosenDate],
@@ -61,22 +85,25 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
   useFocusEffect(
     useCallback(() => {
       load();
-      const subscription = AppState.addEventListener('change', (state) => {
-        if (state === 'active') load();
+      const subscription = AppState.addEventListener("change", (state) => {
+        if (state === "active") load();
       });
       return () => subscription.remove();
     }, [load]),
   );
 
   // Every change is written straight to the database, then re-read.
-  const run = async (change: () => Promise<number | void>, success?: string) => {
+  const run = async (
+    change: () => Promise<number | void>,
+    success?: string,
+  ) => {
     try {
       const id = await change();
-      await load(typeof id === 'number' ? id : report?.id);
+      await load(typeof id === "number" ? id : report?.id);
       if (success) setMessage(success);
       return true;
     } catch {
-      setMessage('Could not save the change');
+      setMessage("Could not save the change");
       return false;
     }
   };
@@ -84,55 +111,111 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
   const add = (line: LineInput, saveToProducts: boolean) =>
     run(async () => {
       const id = await addItem(db, report?.id ?? null, line, chosenDate);
-      if (saveToProducts) await saveProductIfNew(db, line.name, line.priceMinor);
+      if (saveToProducts)
+        await saveProductIfNew(db, line.name, line.priceMinor);
       return id;
     }, `${line.name} added`);
 
   const date = report?.date ?? chosenDate ?? todayKey();
   const number = report?.number ?? reportNumber(date);
   const summary = totals(items);
-  const openSummary = () => report && navigation.navigate('ReportSummary', { reportId: report.id, fromEditor: true });
+  const openSummary = () =>
+    report &&
+    navigation.navigate("ReportSummary", {
+      reportId: report.id,
+      fromEditor: true,
+    });
 
   return (
     <View style={styles.screen}>
       <AppHeader title="Daily Order Report" onBack={onBack} />
       <View style={styles.meta}>
         <View style={styles.flex}>
-          <Text variant="labelLarge">{formatDate(date)} • {number}</Text>
-          <Text variant="bodySmall" style={styles.muted}>Saved automatically</Text>
+          <Text variant="labelLarge">
+            {formatDate(date)} • {number}
+          </Text>
+          <Text variant="bodySmall" style={styles.muted}>
+            Saved automatically
+          </Text>
         </View>
-        {onPickDate ? <Button compact icon="calendar-edit" onPress={onPickDate}>Change date</Button> : null}
+        {onPickDate ? (
+          <Button compact icon="calendar-edit" onPress={onPickDate}>
+            Change date
+          </Button>
+        ) : null}
       </View>
 
-      {report?.status === 'submitted' ? (
+      {report?.status === "submitted" ? (
         <>
-          <EmptyState icon="lock" title="Report submitted" message="The report for this date is locked and cannot be edited." />
-          <Button mode="contained" style={styles.viewLocked} onPress={() => navigation.navigate('PdfPreview', { reportId: report.id })}>View Report</Button>
-          {onPickDate ? <Button style={styles.chooseDate} onPress={onPickDate}>Choose another date</Button> : null}
+          <EmptyState
+            icon="lock"
+            title="Report submitted"
+            message="The report for this date is locked and cannot be edited."
+          />
+          <Button
+            mode="contained"
+            style={styles.viewLocked}
+            onPress={() =>
+              navigation.navigate("PdfPreview", { reportId: report.id })
+            }
+          >
+            View Report
+          </Button>
+          {onPickDate ? (
+            <Button style={styles.chooseDate} onPress={onPickDate}>
+              Choose another date
+            </Button>
+          ) : null}
         </>
       ) : (
         <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <AddProductForm products={products} currency={organization.currency} onAdd={add} />
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+          >
+            <AddProductForm
+              products={products}
+              currency={organization.currency}
+              onAdd={add}
+            />
             <Text variant="titleMedium">Added Products</Text>
-            {items.length === 0 ? <Text style={styles.muted}>No products added yet.</Text> : null}
+            {items.length === 0 ? (
+              <Text style={styles.muted}>No products added yet.</Text>
+            ) : null}
             {items.map((item) => (
               <ProductCard
                 key={item.id}
                 item={item}
                 currency={organization.currency}
-                onStep={(delta) => run(() => changeQuantity(db, report!.id, item.id, delta))}
+                onStep={(delta) =>
+                  run(() => changeQuantity(db, report!.id, item.id, delta))
+                }
                 onEdit={() => setEditing(item)}
                 onDelete={() => setRemoving(item)}
               />
             ))}
           </ScrollView>
-          <View style={[styles.footer, { paddingBottom: spacing.md + (onBack ? insets.bottom : 0) }]}>
+          <View
+            style={[
+              styles.footer,
+              { paddingBottom: spacing.md + (onBack ? insets.bottom : 0) },
+            ]}
+          >
             <View style={styles.flex}>
-              <Text variant="labelSmall" style={styles.muted}>{summary.types} TYPES • {summary.quantity} UNITS</Text>
-              <Text variant="headlineSmall">{formatMoney(summary.totalMinor, organization.currency)}</Text>
+              <Text variant="labelSmall" style={styles.muted}>
+                {summary.types} TYPES • {summary.quantity} UNITS
+              </Text>
+              <Text variant="headlineSmall">
+                {formatMoney(summary.totalMinor, organization.currency)}
+              </Text>
             </View>
-            <Button mode="contained" disabled={items.length === 0} onPress={openSummary}>Review Summary</Button>
+            <Button
+              mode="contained"
+              disabled={items.length === 0}
+              onPress={openSummary}
+            >
+              Review Summary
+            </Button>
           </View>
         </KeyboardAvoidingView>
       )}
@@ -143,32 +226,57 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
           onCancel={() => setEditing(null)}
           onSave={(line) => {
             setEditing(null);
-            run(() => updateItem(db, report!.id, editing.id, line), 'Line updated');
+            run(
+              () => updateItem(db, report!.id, editing.id, line),
+              "Line updated",
+            );
           }}
         />
       ) : null}
       <ConfirmDialog
         visible={removing !== null}
         title="Remove product?"
-        message={`Remove "${removing?.name ?? ''}" from this report?`}
+        message={`Remove "${removing?.name ?? ""}" from this report?`}
         confirmLabel="Remove"
         onCancel={() => setRemoving(null)}
         onConfirm={() => {
           const item = removing!;
           setRemoving(null);
-          run(() => deleteItem(db, report!.id, item.id), 'Product removed');
+          run(() => deleteItem(db, report!.id, item.id), "Product removed");
         }}
       />
-      <Snackbar visible={!!message} onDismiss={() => setMessage('')} duration={2000}>{message}</Snackbar>
+      <Snackbar
+        visible={!!message}
+        onDismiss={() => setMessage("")}
+        duration={2000}
+      >
+        {message}
+      </Snackbar>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.surface },
+  meta: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surface,
+  },
   content: { padding: spacing.lg, gap: spacing.md },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  footer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+  },
   flex: { flex: 1 },
   muted: { color: colors.textSecondary },
   viewLocked: { marginHorizontal: spacing.lg },

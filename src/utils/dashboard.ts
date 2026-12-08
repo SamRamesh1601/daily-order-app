@@ -1,4 +1,4 @@
-import type { ReportSummary } from '../db/reports';
+import type { ReportSummary } from "../db/reports";
 
 export const RECENT_LIMIT = 14;
 
@@ -8,6 +8,6 @@ export function summarizeDashboard(reports: ReportSummary[], today: string) {
     todayReport: reports.find((r) => r.date === today) ?? null,
     previous: reports.filter((r) => r.date !== today),
     monthCount: month.length,
-    monthSubmitted: month.filter((r) => r.status === 'submitted').length,
+    monthSubmitted: month.filter((r) => r.status === "submitted").length,
   };
 }
