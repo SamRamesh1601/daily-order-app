@@ -117,7 +117,6 @@ export async function buildReportHtml(
     <div><div class="label">${summary.types} product types • ${summary.quantity} total units</div><div class="value" style="font-size:16px">GRAND TOTAL</div></div>
     <div class="amount">${money(summary.totalMinor)}</div>
   </div>
-  ${organization.footer ? `<div class="foot">${escapeHtml(organization.footer)}</div>` : ""}
 </body></html>`;
 }
 

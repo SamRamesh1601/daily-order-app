@@ -2,7 +2,7 @@
 import type { Organization } from "../db/organization";
 
 // The image itself lives here, not inside the typed object.
-export const ORGANIZATION_LOGO = require("../../assets/logo.jpeg");
+export const ORGANIZATION_LOGO = require("../../assets/icon.png");
 
 export const ORGANIZATION: Organization = {
   name: "RPC Snacks & Whole Sales",

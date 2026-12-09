@@ -18,7 +18,6 @@ import {
   getReport,
   LineInput,
   listItems,
-  markGenerated,
   markSubmitted,
   saveLines,
 } from "../db/reports";

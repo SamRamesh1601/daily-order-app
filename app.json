@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Order Report",
+    "name": "RPC Snacks",
     "slug": "daily-order-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,16 +11,20 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundImage": "./assets/adaptive-icon.png",
-        "monochromeImage": "./assets/adaptive-icon.png"
+        "backgroundColor": "#ffffff"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.noventra.dailyorderapp"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff",
+      "imageWidth": 578
     },
     "plugins": ["expo-asset"]
   }

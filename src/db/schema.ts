@@ -20,9 +20,9 @@ CREATE TABLE products (
 );
 CREATE TABLE reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  report_date TEXT NOT NULL UNIQUE,
+  report_date TEXT NOT NULL,
   report_number TEXT NOT NULL UNIQUE,
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'generated', 'submitted')),
+  status TEXT NOT NULL DEFAULT 'draft',
   submitted_at TEXT
 );
 CREATE TABLE report_items (

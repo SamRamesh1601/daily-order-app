@@ -1,5 +1,4 @@
 import type { SQLiteDatabase } from "expo-sqlite";
-import { reportNumber } from "../utils/date";
 
 export type ReportStatus = "draft" | "generated" | "submitted";
 
@@ -77,6 +76,27 @@ export const listItems = (db: SQLiteDatabase, reportId: number) =>
  * earlier PDF no longer matches. Returns the report id, or null when there is
  * nothing to save yet.
  */
+/** Random invoice-style number, e.g. "INV-483920". Checked for uniqueness. */
+async function newReportNumber(db: SQLiteDatabase) {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const number = `INV-${Math.floor(100000 + Math.random() * 900000)}`;
+    const taken = await db.getFirstAsync(
+      "SELECT 1 FROM reports WHERE report_number = ?",
+      [number],
+    );
+    if (!taken) return number;
+  }
+  // Practically unreachable; fall back to a time-based suffix.
+  return `INV-${Date.now().toString().slice(-8)}`;
+}
+
+/**
+ * Replaces all lines of a report with `lines`.
+ * - reportId === null: a new report is created with a new random number.
+ * - reportId given: that report is updated (date and lines).
+ * Any save puts the report back to "draft", because an earlier PDF no longer
+ * matches. Returns the report id, or null when there is nothing to save yet.
+ */
 export async function saveLines(
   db: SQLiteDatabase,
   reportId: number | null,
@@ -87,11 +107,16 @@ export async function saveLines(
   let id = reportId;
   await db.withTransactionAsync(async () => {
     if (id === null) {
-      await db.runAsync(
-        "INSERT OR IGNORE INTO reports (report_date, report_number) VALUES (?, ?)",
-        [date, reportNumber(date)],
+      const result = await db.runAsync(
+        "INSERT INTO reports (report_date, report_number) VALUES (?, ?)",
+        [date, await newReportNumber(db)],
       );
-      id = (await getReportByDate(db, date))!.id;
+      id = result.lastInsertRowId;
+    } else {
+      await db.runAsync("UPDATE reports SET report_date = ? WHERE id = ?", [
+        date,
+        id,
+      ]);
     }
     await db.runAsync("DELETE FROM report_items WHERE report_id = ?", [id]);
     for (const line of lines) {

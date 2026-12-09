@@ -11,7 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { PaperProvider } from "react-native-paper";
 import { en, registerTranslation } from "react-native-paper-dates";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { migrate } from "./src/db/migrate";
+import { migrate } from "./src/db/migrations/migrate";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { theme } from "./src/theme";
 
