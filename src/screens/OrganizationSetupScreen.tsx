@@ -28,6 +28,7 @@ import {
 } from "../utils/validateOrganization";
 import { AppTextInput } from "../components/AppTextInput";
 import { ErrorText } from "../components/ErrorText";
+import { ORGANIZATION } from "../config";
 
 type Props = {
   initial: Organization | null;

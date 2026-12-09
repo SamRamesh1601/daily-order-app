@@ -14,7 +14,7 @@ export function AppHeader({ title, icon,onReset, onBack }: Props) {
         </View>
       ) : null}
       <Appbar.Content title={title} />
-      {onReset && <Appbar.Action icon="refresh" onPress={onReset} />}
+      {onReset && <Appbar.Action icon="book-refresh-outline" size={32} onPress={onReset} />}
     </Appbar.Header>
   );
 }

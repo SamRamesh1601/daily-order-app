@@ -2,17 +2,17 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, ScrollView, StyleSheet, View } from "react-native";
-import { Button, Chip, FAB, Searchbar, Text } from "react-native-paper";
+import { FlatList, StyleSheet, View } from "react-native";
+import { Button, FAB, Searchbar, Text } from "react-native-paper";
 import { DatePickerModal } from "react-native-paper-dates";
 import { AppHeader } from "../components/AppHeader";
 import { EmptyState } from "../components/EmptyState";
 import { ReportListItem } from "../components/ReportListItem";
-import { useOrganization } from "../context/OrganizationContext";
 import { deleteReportINDB, listReports, ReportStatus, ReportSummary } from "../db/reports";
 import type { RootStackParamList } from "../navigation/RootNavigator";
 import { colors, spacing } from "../theme";
 import { formatDate, fromDateKey, todayKey } from "../utils/date";
+import { ORGANIZATION } from "../config";
 
 const STATUSES: {
   value: ReportStatus | "all";
@@ -33,7 +33,6 @@ export function HistoryScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const db = useSQLiteContext();
-  const { organization } = useOrganization();
   const [reports, setReports] = useState<ReportSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -89,7 +88,7 @@ export function HistoryScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="RPC Snacks" />
+      <AppHeader title={ORGANIZATION.name} />
       <View style={styles.filters}>
         <Searchbar
           placeholder="Search date or words"
@@ -153,7 +152,7 @@ export function HistoryScreen() {
           renderItem={({ item }) => (
             <ReportListItem
               report={item}
-              currency={organization.currency}
+              currency={ORGANIZATION.currency}
               onPress={() => open(item)}
               onDelete={() => deleteReport(item)}
             />

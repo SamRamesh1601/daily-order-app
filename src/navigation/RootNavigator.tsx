@@ -64,27 +64,7 @@ export function RootNavigator() {
     getOrganization(db).then(setOrganization, () => setFailed(true));
   }, [db]);
 
-  if (failed) {
-    return (
-      <EmptyState
-        icon="alert-circle-outline"
-        title="Could not load data"
-        message="Close the app and open it again."
-      />
-    );
-  }
-  if (organization === undefined) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
-        <ActivityIndicator />
-      </View>
-    );
-  }
-  if (organization === null) {
-    return <OrganizationSetupScreen initial={null} onSaved={setOrganization} />;
-  }
   return (
-    <OrganizationContext.Provider value={{ organization, setOrganization }}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="History" component={HistoryScreen} />
         <Stack.Screen name="NewReport" component={NewReportScreen} />
@@ -94,6 +74,5 @@ export function RootNavigator() {
         />
         <Stack.Screen name="ReportEntry" component={ReportEntry} />
       </Stack.Navigator>
-    </OrganizationContext.Provider>
   );
 }

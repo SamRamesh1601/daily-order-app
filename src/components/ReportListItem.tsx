@@ -16,38 +16,48 @@ export function ReportListItem({
   report: ReportSummary;
   currency: CurrencyCode;
   onPress: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   return (
     <Surface elevation={0}>
       <TouchableRipple onPress={onPress} borderless style={styles.touch}>
         <View style={styles.row}>
           <View style={styles.left}>
-            <Text variant="titleSmall">{formatDate(report.date)}</Text>
+            <Text variant="titleLarge">{formatDate(report.date)}</Text>
             <Text variant="bodySmall" style={styles.muted}>
               {report.productCount}{" "}
-              {report.productCount === 1 ? "product" : "products"}
+              {report.productCount === 1 ? "Product" : "Products"}
             </Text>
             <Text variant="bodySmall" style={styles.muted}>
               {report.number}
             </Text>
           </View>
 <View style={styles.right}>
-  <Text variant="titleSmall">
+
+
+<View style={styles.Pricerow}>
+    <Text variant="titleMedium" style={{color: colors.primary}}>
     {formatMoney(report.totalMinor, currency)}
   </Text>
 
-  <Button
+          <Icon source="chevron-right" size={24} color={colors.textSecondary} />
+</View>
+
+
+{onDelete &&  <Button
     icon="delete"
     mode="contained"
     buttonColor={colors.error}
     onPress={onDelete}
+    compact
+    style={{minHeight: 8, borderRadius: 20, width: 100}}
+    labelStyle={{fontSize : 16}}
     accessibilityLabel={`Delete ${report.number}`}
   >
     Delete
-  </Button>
+  </Button>}
+
 </View>
-          <Icon source="chevron-right" size={24} color={colors.textSecondary} />
         </View>
       </TouchableRipple>
     </Surface>
@@ -58,7 +68,6 @@ const styles = StyleSheet.create({
   touch: { borderRadius: 12 },
   row: {
     flexDirection: "row",
-      alignItems: "center",
     justifyContent: "space-between",
     gap: spacing.sm,
     backgroundColor: colors.surface,
@@ -67,11 +76,16 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: spacing.md,
   },
+  Pricerow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: spacing.xs,
+  },
   left: { flex: 1, gap: spacing.xs },
   right: {
   alignItems: "flex-end",
-  justifyContent: "flex-end",
-  gap: spacing.xs,
+  gap: spacing.md,
   alignSelf: "stretch",
 },
   muted: { color: colors.textSecondary },

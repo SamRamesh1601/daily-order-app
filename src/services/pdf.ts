@@ -8,6 +8,7 @@ import type { Report, ReportItem } from "../db/reports";
 import { formatDate } from "../utils/date";
 import { totals } from "../utils/lines";
 import { formatMoney } from "../utils/money";
+import { localFileIntoDataURI } from "../utils/print";
 
 // A4 portrait at 72 PPI.
 const PAGE = { width: 595, height: 842 };
@@ -51,7 +52,8 @@ export async function buildReportHtml(
   const money = (minor: number) =>
     escapeHtml(formatMoney(minor, organization.currency));
   const summary = totals(items);
-  const logo = await logoDataUri(organization.logoFile);
+  // const logo = await logoDataUri(organization.logoFile);
+  const logo = await localFileIntoDataURI();
   const faces = [
     await fontFace(Inter_400Regular, "normal"),
     await fontFace(Inter_700Bold, "bold"),

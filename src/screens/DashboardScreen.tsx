@@ -136,8 +136,7 @@ export function DashboardScreen() {
           <ReportListItem
             report={item}
             currency={organization.currency}
-            onPress={() => openReport(item)}
-          />
+            onPress={() => openReport(item)} onDelete={undefined}          />
         )}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
