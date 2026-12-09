@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   count: { color: colors.textSecondary, marginBottom: spacing.xs },
   reset: { alignSelf: "center", marginBottom: spacing.xxl },
 fab: {
-  bottom: spacing.xl,
+  marginBottom: spacing.xl,
   borderRadius: 30,
   elevation: 6,
   shadowColor: "#000000",

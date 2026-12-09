@@ -1,10 +1,7 @@
-import { Asset } from "expo-asset";
-import { File } from "expo-file-system";
-import { ORGANIZATION_LOGO } from "../config";
+import { LOGO_DATA_URI } from "../config/logoBase64";
 
+
+/** The logo is embedded at build time (see scripts/generate-logo.js), so this cannot fail in a release build. */
 export async function localFileIntoDataURI() {
-  const asset = Asset.fromModule(ORGANIZATION_LOGO);
-  await asset.downloadAsync();
-  const base64 = await new File(asset.localUri ?? asset.uri).base64();
-  return `data:image/jpeg;base64,${base64}`;
+  return LOGO_DATA_URI;
 }

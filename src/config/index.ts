@@ -9,7 +9,7 @@ export const ORGANIZATION: Organization = {
   currency: "INR",
   logoFile: null as unknown as string, // see note below
   address: "",
-  contact: "9360908285",
+  contact: "+91 7904805681",
   footer: "Every Snack, A Happy Moment! - WHOLESALE & RETAIL",
 
 };

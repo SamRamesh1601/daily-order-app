@@ -53,7 +53,14 @@ export async function buildReportHtml(
     escapeHtml(formatMoney(minor, organization.currency));
   const summary = totals(items);
   // const logo = await logoDataUri(organization.logoFile);
-  const logo = await localFileIntoDataURI();
+  // Not guarded before: if the logo could not be read in the release build,
+  // the whole PDF (print and download) failed. A missing logo must not block it.
+  let logo: string | null = null;
+  try {
+    logo = (await localFileIntoDataURI()) ?? null;
+  } catch {
+    logo = null;
+  }
   const faces = [
     await fontFace(Inter_400Regular, "normal"),
     await fontFace(Inter_700Bold, "bold"),
