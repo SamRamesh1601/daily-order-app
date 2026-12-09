@@ -88,7 +88,7 @@ export function HistoryScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title={ORGANIZATION.name} />
+      <AppHeader title={ORGANIZATION.name}  />
       <View style={styles.filters}>
         <Searchbar
           placeholder="Search date or words"
@@ -130,15 +130,19 @@ export function HistoryScreen() {
         />
       ) : loaded && filtered.length === 0 ? (
         <View style={styles.flex}>
-          <EmptyState
-            icon="receipt-text-outline"
-            title={filtering ? "No matching reports" : "No reports yet"}
-            message={
-              filtering
-                ? "Try a different search, date or status."
-                : "Tap the + button to create your first daily report."
-            }
-          />
+       <EmptyState
+  icon="popcorn"
+  title={
+    filtering
+      ? "No matching snack reports!"
+      : "Your snack shelf is empty!"
+  }
+  message={
+    filtering
+      ? "No reports found. Try another search."
+      : "Your daily sales journey starts here. Create your first report and keep your business fresh!"
+  }
+/>
           {filtering ? (
             <Button icon="filter-remove" style={styles.reset} onPress={reset}>
               Clear filters
@@ -166,16 +170,19 @@ export function HistoryScreen() {
         />
       )}
 
-        <FAB
-            icon="plus"
-            size="medium"
-            color="#FFFFFF"
-            accessibilityLabel="New invoice"
-            style={styles.fab}
-            onPress={() =>
-              navigation.navigate("NewReport")
-            }
-          />
+<Button
+  mode="contained"
+  icon="plus-circle"
+  onPress={() => navigation.navigate("NewReport")}
+  style={styles.fab}
+  contentStyle={styles.fabContent}
+  labelStyle={styles.fabLabel}
+  buttonColor={colors.primary}
+  textColor="#FFFFFF"
+  accessibilityLabel="Create new report"
+>
+  New Report
+</Button>
 
       <DatePickerModal
         locale="en"
@@ -197,7 +204,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   filters: {
-    padding: spacing.lg,
+    padding: spacing.md,
     gap: spacing.md,
     backgroundColor: colors.surface,
   },
@@ -213,7 +220,24 @@ fab: {
   position: "absolute",
   right: spacing.xl,
   bottom: spacing.xl,
-  backgroundColor: colors.primary,
+  borderRadius: 30,
+  elevation: 6,
+  shadowColor: "#000000",
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.18,
+  shadowRadius: 8,
+},
+
+fabContent: {
+  height: 56,
+  paddingHorizontal: spacing.md,
+  flexDirection: "row-reverse",
+},
+
+fabLabel: {
+  fontSize: 18,
+  fontWeight: "700",
+  letterSpacing: 0.2,
 },
 
 });

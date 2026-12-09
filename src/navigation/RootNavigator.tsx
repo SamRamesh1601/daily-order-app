@@ -53,17 +53,6 @@ function ReportEntry({
 }
 
 export function RootNavigator() {
-  const db = useSQLiteContext();
-  // undefined = still loading, null = first launch
-  const [organization, setOrganization] = useState<
-    Organization | null | undefined
-  >(undefined);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    getOrganization(db).then(setOrganization, () => setFailed(true));
-  }, [db]);
-
   return (
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="History" component={HistoryScreen} />

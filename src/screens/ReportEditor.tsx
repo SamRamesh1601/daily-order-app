@@ -351,7 +351,6 @@ export function ReportEditor({
     <View style={styles.screen}>
       <AppHeader
         title={"Manage Bill"}
-        icon="file-document"
         onBack={onBack}
         onReset={reportId ? undefined : onReset}
       />
