@@ -1,10 +1,4 @@
-import {
-  Image,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { Organization } from "../db/organization";
 import type { Report, ReportItem } from "../db/reports";
 import { logoUri } from "../services/logo";
@@ -39,19 +33,10 @@ export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
   };
 
   return (
-    <View
-      style={[
-        styles.page,
-        { width: pageWidth, minHeight: pageWidth * 1.414, padding: s(36) },
-      ]}
-    >
+    <View style={[styles.page, { width: pageWidth, minHeight: pageWidth * 1.414, padding: s(36) }]}>
       <View style={[styles.head, { gap: s(12), paddingBottom: s(12) }]}>
         {organization.logoFile ? (
-          <Image
-            source={{ uri: logoUri(organization.logoFile) }}
-            style={{ width: s(56), height: s(56) }}
-            resizeMode="contain"
-          />
+          <Image source={{ uri: logoUri(organization.logoFile) }} style={{ width: s(56), height: s(56) }} resizeMode="contain" />
         ) : null}
         <View style={styles.flex}>
           <Text
@@ -65,17 +50,11 @@ export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
             {organization.name}
           </Text>
           {organization.address ? (
-            <Text
-              allowFontScaling={false}
-              style={[styles.muted, { fontSize: s(13) }]}
-            >
+            <Text allowFontScaling={false} style={[styles.muted, { fontSize: s(13) }]}>
               {organization.address}
             </Text>
           ) : null}
-          <Text
-            allowFontScaling={false}
-            style={[styles.muted, { fontSize: s(13) }]}
-          >
+          <Text allowFontScaling={false} style={[styles.muted, { fontSize: s(13) }]}>
             Tel: {organization.contact}
           </Text>
         </View>
@@ -98,10 +77,7 @@ export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
 
       <View style={[styles.meta, { padding: s(10), marginBottom: s(14) }]}>
         <View>
-          <Text
-            allowFontScaling={false}
-            style={[styles.muted, { fontSize: s(12) }]}
-          >
+          <Text allowFontScaling={false} style={[styles.muted, { fontSize: s(12) }]}>
             REPORT NUMBER
           </Text>
           <Text
@@ -116,10 +92,7 @@ export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
           </Text>
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          <Text
-            allowFontScaling={false}
-            style={[styles.muted, { fontSize: s(12) }]}
-          >
+          <Text allowFontScaling={false} style={[styles.muted, { fontSize: s(12) }]}>
             REPORTING DATE
           </Text>
           <Text
@@ -135,36 +108,21 @@ export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
         </View>
       </View>
 
-      <View
-        style={{ borderTopWidth: 1, borderLeftWidth: 1, borderColor: GRID }}
-      >
-        <Row
-          k={k}
-          header
-          cells={["Product", "Price", "Qty", "Total"]}
-          cell={cell}
-        />
+      <View style={{ borderTopWidth: 1, borderLeftWidth: 1, borderColor: GRID }}>
+        <Row k={k} header cells={["Product", "Price", "Qty", "Total"]} cell={cell} />
         {items.map((item) => (
           <Row
             key={item.id}
             k={k}
             cell={cell}
-            cells={[
-              item.name,
-              money(item.priceMinor),
-              String(item.quantity),
-              money(item.priceMinor * item.quantity),
-            ]}
+            cells={[item.name, money(item.priceMinor), String(item.quantity), money(item.priceMinor * item.quantity)]}
           />
         ))}
       </View>
 
       <View style={[styles.total, { marginTop: s(14), paddingTop: s(10) }]}>
         <View style={styles.flex}>
-          <Text
-            allowFontScaling={false}
-            style={[styles.muted, { fontSize: s(12) }]}
-          >
+          <Text allowFontScaling={false} style={[styles.muted, { fontSize: s(12) }]}>
             {summary.types} product types • {summary.quantity} total units
           </Text>
           <Text
@@ -191,14 +149,7 @@ export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
       </View>
 
       {organization.footer ? (
-        <Text
-          allowFontScaling={false}
-          style={[
-            styles.muted,
-            styles.foot,
-            { fontSize: s(13), marginTop: s(36), paddingTop: s(10) },
-          ]}
-        >
+        <Text allowFontScaling={false} style={[styles.muted, styles.foot, { fontSize: s(13), marginTop: s(36), paddingTop: s(10) }]}>
           {organization.footer}
         </Text>
       ) : null}
@@ -206,17 +157,7 @@ export function ReportPage({ organization, report, items, zoom = 1 }: Props) {
   );
 }
 
-function Row({
-  cells,
-  cell,
-  k,
-  header,
-}: {
-  cells: string[];
-  cell: object;
-  k: number;
-  header?: boolean;
-}) {
+function Row({ cells, cell, k, header }: { cells: string[]; cell: object; k: number; header?: boolean }) {
   const widths = [2.2, 1.3, 0.8, 1.5];
   return (
     <View
@@ -226,18 +167,11 @@ function Row({
       }}
     >
       {cells.map((text, i) => (
-        <View
-          key={i}
-          style={[
-            cell,
-            { flex: widths[i], borderTopWidth: 0, borderLeftWidth: 0 },
-          ]}
-        >
+        <View key={i} style={[cell, { flex: widths[i], borderTopWidth: 0, borderLeftWidth: 0 }]}>
           <Text
             allowFontScaling={false}
             style={{
-              fontFamily:
-                header || i === 3 ? "Inter_700Bold" : "Inter_400Regular",
+              fontFamily: header || i === 3 ? "Inter_700Bold" : "Inter_400Regular",
               fontSize: 14 * k,
               color: colors.text,
               textAlign: i === 0 ? "left" : "right",

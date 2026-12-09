@@ -1,42 +1,14 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import {
-  AppState,
-  Keyboard,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
-import {
-  ActivityIndicator,
-  Button,
-  Divider,
-  Icon,
-  Snackbar,
-  Text,
-} from "react-native-paper";
+import { AppState, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, Button, Divider, Icon, IconButton, Snackbar, Text, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppHeader } from "../components/AppHeader";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ProductSuggestions } from "../components/ProductSuggestions";
 import { ORGANIZATION } from "../config";
-import {
-  addProduct,
-  listActiveProducts,
-  Product,
-  productNameExists,
-  updateProduct,
-} from "../db/products";
-import {
-  getReport,
-  LineInput,
-  listItems,
-  markSubmitted,
-  saveLines,
-} from "../db/reports";
+import { addProduct, listActiveProducts, Product, productNameExists, updateProduct } from "../db/products";
+import { getReport, LineInput, listItems, markSubmitted, saveLines } from "../db/reports";
 import { printPdf, sharePdf } from "../services/pdf";
 import { colors, spacing, theme } from "../theme";
 import { CURRENCIES } from "../utils/currency";
@@ -73,23 +45,15 @@ function check(row: Row) {
       price: priceMinor !== null,
       qty: quantity !== null,
     },
-    line:
-      name && priceMinor !== null && quantity !== null
-        ? ({ name, priceMinor, quantity } satisfies LineInput)
-        : null,
+    line: name && priceMinor !== null && quantity !== null ? ({ name, priceMinor, quantity } satisfies LineInput) : null,
   };
 }
 
-const validLines = (rows: Row[]) =>
-  rows.flatMap((row) => check(row).line ?? []);
+const validLines = (rows: Row[]) => rows.flatMap((row) => check(row).line ?? []);
 
 /** Name and price entered but no quantity yet: default the quantity to 1. */
 const withDefaultQty = (row: Row): Row =>
-  row.name.trim() !== "" &&
-  parsePrice(row.price) !== null &&
-  row.qty.trim() === ""
-    ? { ...row, qty: "1" }
-    : row;
+  row.name.trim() !== "" && parsePrice(row.price) !== null && row.qty.trim() === "" ? { ...row, qty: "1" } : row;
 
 /** "2026-12-08" -> "08/12/2026" */
 const slashDate = (key: string) => key.split("-").reverse().join("/");
@@ -102,34 +66,20 @@ function suggestionsFor(row: Row, products: Product[]): Product[] {
   const query = row.name.trim().toLowerCase();
   // Wait for at least two characters before suggesting anything.
   if (query.length < MIN_SUGGEST_CHARS) return [];
-  const matches = products.filter((product) =>
-    product.name.toLowerCase().includes(query),
-  );
-  if (
-    matches.length === 1 &&
-    matches[0].name.toLowerCase() === query &&
-    row.price.trim() !== ""
-  ) {
+  const matches = products.filter((product) => product.name.toLowerCase().includes(query));
+  if (matches.length === 1 && matches[0].name.toLowerCase() === query && row.price.trim() !== "") {
     return [];
   }
   return matches
-    .sort(
-      (a, b) =>
-        Number(b.name.toLowerCase().startsWith(query)) -
-        Number(a.name.toLowerCase().startsWith(query)),
-    )
+    .sort((a, b) => Number(b.name.toLowerCase().startsWith(query)) - Number(a.name.toLowerCase().startsWith(query)))
     .slice(0, MAX_SUGGESTIONS);
 }
 
-export function ReportEditor({
-  reportId,
-  date: chosenDate,
-  onPickDate,
-  onBack,
-}: EditorProps) {
+export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }: EditorProps) {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const date = chosenDate ?? todayKey();
+  const {colors} = useTheme();
   // A new bill is never looked up by date: several bills can share one date.
   const loadKey = reportId === undefined ? "new" : `id${reportId}`;
 
@@ -150,10 +100,7 @@ export function ReportEditor({
    * empty row where it is (and never creates a second one).
    */
   const withNextRow = useCallback(
-    (list: Row[]): Row[] =>
-      list.length > 0 && list.every((row) => check(row).line !== null)
-        ? [...list, blank()]
-        : list,
+    (list: Row[]): Row[] => (list.length > 0 && list.every((row) => check(row).line !== null) ? [...list, blank()] : list),
     [blank],
   );
 
@@ -169,9 +116,7 @@ export function ReportEditor({
   const [products, setProducts] = useState<Product[]>([]);
   // The row whose name field is being edited (shows its suggestions).
   const [activeKey, setActiveKey] = useState<string | null>(null);
-  const blurTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const scrollRef = useRef<ScrollView>(null);
   const prevCount = useRef(1);
@@ -202,12 +147,8 @@ export function ReportEditor({
 
   // Keep the footer out of the way while the keyboard is open.
   useEffect(() => {
-    const show = Keyboard.addListener("keyboardDidShow", () =>
-      setKeyboardOpen(true),
-    );
-    const hide = Keyboard.addListener("keyboardDidHide", () =>
-      setKeyboardOpen(false),
-    );
+    const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardOpen(true));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardOpen(false));
     return () => {
       show.remove();
       hide.remove();
@@ -324,10 +265,7 @@ export function ReportEditor({
   // Scroll to the bottom whenever a new row appears.
   useEffect(() => {
     if (rows.length > prevCount.current) {
-      const id = setTimeout(
-        () => scrollRef.current?.scrollToEnd({ animated: true }),
-        100,
-      );
+      const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
       prevCount.current = rows.length;
       return () => clearTimeout(id);
     }
@@ -419,10 +357,7 @@ export function ReportEditor({
   // A short delay lets a tap on a suggestion arrive before the list closes.
   const blurName = (key: string) => {
     clearTimeout(blurTimer.current);
-    blurTimer.current = setTimeout(
-      () => setActiveKey((current) => (current === key ? null : current)),
-      250,
-    );
+    blurTimer.current = setTimeout(() => setActiveKey((current) => (current === key ? null : current)), 250);
   };
 
   const removeRow = (key: string) => {
@@ -433,19 +368,13 @@ export function ReportEditor({
     });
   };
 
-  const total = validLines(rows).reduce(
-    (sum, line) => sum + line.priceMinor * line.quantity,
-    0,
-  );
-  const symbol = CURRENCIES.find(
-    (c) => c.value === ORGANIZATION.currency,
-  )!.label.split(" ")[0];
+  const total = validLines(rows).reduce((sum, line) => sum + line.priceMinor * line.quantity, 0);
+  const symbol = CURRENCIES.find((c) => c.value === ORGANIZATION.currency)!.label.split(" ")[0];
 
   // Empty rows are ignored. Every other row must be complete before the
   // bill can be shared.
   const filledRows = rows.filter((row) => !check(row).empty);
-  const allFilledValid =
-    filledRows.length > 0 && filledRows.every((row) => check(row).line);
+  const allFilledValid = filledRows.length > 0 && filledRows.every((row) => check(row).line);
   const canFinish = loaded && busy === null && allFilledValid;
 
   /** Saves, makes a fresh PDF from the saved lines, then shares or prints it. */
@@ -479,18 +408,13 @@ export function ReportEditor({
       }
       await markSubmitted(db, report.id);
     } catch {
-      setMessage(
-        kind === "share"
-          ? "Could not share the bill. Please try again."
-          : "Could not create the bill. Please try again.",
-      );
+      setMessage(kind === "share" ? "Could not share the bill. Please try again." : "Could not create the bill. Please try again.");
     } finally {
       setBusy(null);
     }
   };
 
-  const deleteRow = (row: Row) =>
-    check(row).empty ? removeRow(row.key) : setRemoving(row);
+  const deleteRow = (row: Row) => (check(row).empty ? removeRow(row.key) : setRemoving(row));
 
   // Reset starts a brand new bill: the current one is saved as it is and
   // the next entry creates a new bill with a new number.
@@ -514,9 +438,7 @@ export function ReportEditor({
   // When the last row shows suggestions, scroll that row to the top of the
   // list so about three suggestions are visible above the keyboard.
   const activeRow = rows.find((row) => row.key === activeKey);
-  const activeCount = activeRow
-    ? suggestionsFor(activeRow, products).length
-    : 0;
+  const activeCount = activeRow ? suggestionsFor(activeRow, products).length : 0;
   const activeIsLast = activeKey !== null && rows.at(-1)?.key === activeKey;
   useEffect(() => {
     if (!activeIsLast || activeCount === 0 || activeKey === null) return;
@@ -540,11 +462,7 @@ export function ReportEditor({
 
   return (
     <View style={styles.screen}>
-      <AppHeader
-        title={"Manage Bill"}
-        onBack={onBack}
-        onReset={reportId ? undefined : onReset}
-      />
+      <AppHeader title={"Manage Bill"} onBack={onBack} onReset={reportId ? undefined : onReset} />
       {/* Pinned above the list so the date box is always visible. */}
       <View style={styles.dateBar}>
         <View style={styles.dateRow}>
@@ -556,15 +474,9 @@ export function ReportEditor({
             accessibilityLabel={`Date ${slashDate(date)}. Tap to change`}
             style={styles.dateBox}
           >
-            <Icon source="calendar-month" size={26} color={colors.text} />
+            <Icon source="calendar-month" size={26} color={colors.onSurface} />
             <Text variant="bodyLarge">{slashDate(date)}</Text>
-            {onPickDate ? (
-              <Icon
-                source="chevron-down"
-                size={22}
-                color={colors.textSecondary}
-              />
-            ) : null}
+            {onPickDate ? <Icon source="chevron-down" size={22} color={colors.onSurfaceVariant} /> : null}
           </Pressable>
         </View>
       </View>
@@ -575,11 +487,7 @@ export function ReportEditor({
               <>
                 <Icon source="alert-circle" size={48} color={colors.error} />
                 <Text variant="titleMedium">Could not load the bill</Text>
-                <Button
-                  mode="outlined"
-                  icon="reload"
-                  onPress={() => setReloadTick((tick) => tick + 1)}
-                >
+                <Button mode="outlined" icon="reload" onPress={() => setReloadTick((tick) => tick + 1)}>
                   Try again
                 </Button>
               </>
@@ -593,11 +501,7 @@ export function ReportEditor({
             )}
           </View>
         ) : (
-          <ScrollView
-            ref={scrollRef}
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-          >
+          <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <View style={styles.table}>
               <View style={[styles.tr, styles.head]}>
                 <Text style={[styles.th, styles.cName]}>Product Name</Text>
@@ -605,29 +509,17 @@ export function ReportEditor({
                 <Text style={[styles.th, styles.cQty]}>Qty</Text>
                 <Text style={[styles.th, styles.cTotal]}>Total</Text>
                 <View style={styles.cAction}>
-                  <Icon
-                    source="delete-outline"
-                    size={22}
-                    color={colors.textSecondary}
-                  />
+                  <Icon source="delete-outline" size={22} color={colors.onSurfaceVariant} />
                 </View>
               </View>
 
               {rows.map((row) => {
                 const state = check(row);
-                const lineTotal = state.line
-                  ? state.line.priceMinor * state.line.quantity
-                  : 0;
-                const suggestions =
-                  activeKey === row.key ? suggestionsFor(row, products) : [];
+                const lineTotal = state.line ? state.line.priceMinor * state.line.quantity : 0;
+                const suggestions = activeKey === row.key ? suggestionsFor(row, products) : [];
                 return (
                   <Fragment key={row.key}>
-                    <View
-                      style={[styles.tr, styles.body]}
-                      onLayout={(event) =>
-                        rowTops.current.set(row.key, event.nativeEvent.layout.y)
-                      }
-                    >
+                    <View style={[styles.tr, styles.body]} onLayout={(event) => rowTops.current.set(row.key, event.nativeEvent.layout.y)}>
                       <View style={styles.cName}>
                         <TextInput
                           value={row.name}
@@ -648,9 +540,7 @@ export function ReportEditor({
                       <View style={styles.cPrice}>
                         <TextInput
                           value={row.price}
-                          onChangeText={(text) =>
-                            change(row.key, "price", text)
-                          }
+                          onChangeText={(text) => change(row.key, "price", text)}
                           onBlur={() => syncProduct(row.key)}
                           placeholder="0"
                           placeholderTextColor={PLACEHOLDER}
@@ -692,19 +582,12 @@ export function ReportEditor({
                           accessibilityLabel="Delete row"
                           style={styles.trash}
                         >
-                          <Icon
-                            source="delete"
-                            size={26}
-                            color={colors.error}
-                          />
+                          <Icon source="delete" size={26} color={colors.error} />
                         </Pressable>
                       </View>
                     </View>
                     {suggestions.length > 0 ? (
-                      <ProductSuggestions
-                        products={suggestions}
-                        onPick={(product) => pickProduct(row.key, product)}
-                      />
+                      <ProductSuggestions products={suggestions} onPick={(product) => pickProduct(row.key, product)} />
                     ) : null}
                   </Fragment>
                 );
@@ -713,8 +596,7 @@ export function ReportEditor({
 
             {filledRows.length > 0 && !allFilledValid ? (
               <Text variant="bodyMedium" style={styles.hint}>
-                Fill the name, price and quantity in every row to share the
-                bill.
+                Fill the name, price and quantity in every row to share the bill.
               </Text>
             ) : null}
           </ScrollView>
@@ -722,21 +604,11 @@ export function ReportEditor({
         {keyboardOpen ? null : (
           <>
             <Divider style={{ height: spacing.xs * 0.5 }} />
-            <View
-              style={[
-                styles.footer,
-                { paddingBottom: spacing.md + (onBack ? insets.bottom : 0) },
-              ]}
-            >
+            <View style={[styles.footer, { paddingBottom: spacing.md + (onBack ? insets.bottom : 0) }]}>
               <View style={styles.totalRow}>
                 <Text variant="titleLarge">Final Total:</Text>
                 <View style={styles.totalBox}>
-                  <Text
-                    variant="headlineSmall"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    maxFontSizeMultiplier={1.2}
-                  >
+                  <Text variant="headlineSmall" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
                     {formatMoney(total, ORGANIZATION.currency)}
                   </Text>
                 </View>
@@ -745,11 +617,7 @@ export function ReportEditor({
                 <Button
                   icon="printer"
                   textColor={colors.surface}
-                  style={[
-                    styles.print,
-                    styles.shareButton,
-                    !canFinish && styles.shareDisabled,
-                  ]}
+                  style={[styles.print, styles.shareButton, !canFinish && styles.shareDisabled]}
                   contentStyle={styles.big}
                   labelStyle={styles.label}
                   disabled={!canFinish}
@@ -761,11 +629,7 @@ export function ReportEditor({
                 <Button
                   icon="tray-arrow-down"
                   textColor={colors.surface}
-                  style={[
-                    styles.share,
-                    styles.shareButton,
-                    !canFinish && styles.shareDisabled,
-                  ]}
+                  style={[styles.share, styles.shareButton, !canFinish && styles.shareDisabled]}
                   contentStyle={styles.big}
                   labelStyle={styles.label}
                   disabled={!canFinish}
@@ -792,11 +656,7 @@ export function ReportEditor({
           removeRow(row.key);
         }}
       />
-      <Snackbar
-        visible={!!message}
-        onDismiss={() => setMessage("")}
-        duration={2500}
-      >
+      <Snackbar visible={!!message} onDismiss={() => setMessage("")} duration={2500}>
         {message}
       </Snackbar>
     </View>
@@ -810,7 +670,7 @@ const PLACEHOLDER = "#9CA3AF";
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { padding: spacing.md, gap: spacing.md },
+  content: { padding: spacing.md,paddingHorizontal: spacing.sm, gap: spacing.md },
   dateBar: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
@@ -838,17 +698,16 @@ const styles = StyleSheet.create({
   head: { backgroundColor: "#F3F4F6" },
   body: { borderTopWidth: 1, borderTopColor: GRID, alignItems: "stretch" },
   th: {
-    fontFamily: theme.fonts.titleSmall.fontFamily,
-    fontSize: 14,
-    lineHeight: 18,
+    ...theme.fonts.labelMedium,
     color: colors.text,
-    textAlign: "center",
+    textAlign: "left",
     paddingVertical: spacing.md,
   },
-  cName: { flex: 2.4, paddingHorizontal: 4 },
+  cName: { flex: 2.4,
+     paddingHorizontal: 4 },
   cPrice: { flex: 1.5, paddingHorizontal: 4 },
   cQty: { flex: 1, paddingHorizontal: 4 },
-  cTotal: { flex: 1.9, paddingHorizontal: 4 },
+  cTotal: { flex: 1.9, paddingHorizontal: 4,  textAlign: "center", },
   cAction: { width: 44, alignItems: "center", justifyContent: "center" },
   input: {
     minHeight: 48,
@@ -869,7 +728,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     padding: spacing.xl,
   },
-  totalCell: { justifyContent: "center", alignItems: "flex-end" },
+  totalCell: { justifyContent: "center", alignItems: "center" },
   lineTotal: { color: colors.text, textAlign: "right" },
   trash: {
     width: 44,
@@ -877,7 +736,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  big: { minHeight: 56 },
+  big: { minHeight: 50 },
   footer: {
     gap: spacing.md,
     backgroundColor: colors.surface,
@@ -898,9 +757,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   buttons: { flexDirection: "row", gap: spacing.md },
-  share: { flex: 1, backgroundColor: colors.primary, borderWidth: 2 },
-  print: { flex: 1, backgroundColor: colors.secondary, borderWidth: 2 },
+  share: { flex: 1, backgroundColor: colors.primary },
+  print: { flex: 1, backgroundColor: colors.secondary },
   shareDisabled: { opacity: 0.45 },
   shareButton: { borderRadius: 12 },
   label: { fontSize: 18, lineHeight: 20 },
+  delete: { margin: 0, },
 });

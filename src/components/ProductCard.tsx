@@ -13,13 +13,7 @@ type Props = {
   onDelete: () => void;
 };
 
-export function ProductCard({
-  item,
-  currency,
-  onStep,
-  onEdit,
-  onDelete,
-}: Props) {
+export function ProductCard({ item, currency, onStep, onEdit, onDelete }: Props) {
   return (
     <Surface elevation={0} style={styles.card}>
       <View style={styles.row}>
@@ -44,28 +38,13 @@ export function ProductCard({
           accessibilityLabel="Decrease quantity"
         />
         <Text variant="titleLarge">{item.quantity}</Text>
-        <IconButton
-          mode="outlined"
-          size={24}
-          icon="plus"
-          onPress={() => onStep(1)}
-          accessibilityLabel="Increase quantity"
-        />
+        <IconButton mode="outlined" size={24} icon="plus" onPress={() => onStep(1)} accessibilityLabel="Increase quantity" />
       </View>
       <View style={styles.actions}>
-        <Button
-          icon="pencil"
-          onPress={onEdit}
-          accessibilityLabel={`Edit ${item.name}`}
-        >
+        <Button icon="pencil" onPress={onEdit} accessibilityLabel={`Edit ${item.name}`}>
           Edit
         </Button>
-        <Button
-          icon="delete"
-          textColor={colors.error}
-          onPress={onDelete}
-          accessibilityLabel={`Delete ${item.name}`}
-        >
+        <Button icon="delete" textColor={colors.error} onPress={onDelete} accessibilityLabel={`Delete ${item.name}`}>
           Delete
         </Button>
       </View>

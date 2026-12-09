@@ -34,26 +34,9 @@ export function EditLineDialog({ item, onCancel, onSave }: Props) {
       <Dialog visible onDismiss={onCancel}>
         <Dialog.Title>Edit line</Dialog.Title>
         <Dialog.Content style={styles.content}>
-          <AppTextInput
-            icon="tag"
-            label="Product name"
-            value={name}
-            onChangeText={setName}
-          />
-          <AppTextInput
-            icon="cash"
-            label="Unit price"
-            keyboardType="decimal-pad"
-            value={price}
-            onChangeText={setPrice}
-          />
-          <AppTextInput
-            icon="counter"
-            label="Quantity"
-            keyboardType="number-pad"
-            value={quantity}
-            onChangeText={setQuantity}
-          />
+          <AppTextInput icon="tag" label="Product name" value={name} onChangeText={setName} />
+          <AppTextInput icon="cash" label="Unit price" keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
+          <AppTextInput icon="counter" label="Quantity" keyboardType="number-pad" value={quantity} onChangeText={setQuantity} />
           {error ? <ErrorText>{error}</ErrorText> : null}
         </Dialog.Content>
         <Dialog.Actions>

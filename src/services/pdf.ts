@@ -13,20 +13,13 @@ import { localFileIntoDataURI } from "../utils/print";
 // A4 portrait at 72 PPI.
 const PAGE = { width: 595, height: 842 };
 
-const escapeHtml = (text: string) =>
-  text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 async function logoDataUri(fileName: string | null) {
   if (!fileName) return null;
   try {
     const base64 = await new File(Paths.document, fileName).base64();
-    const mime = fileName.toLowerCase().endsWith(".png")
-      ? "image/png"
-      : "image/jpeg";
+    const mime = fileName.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
     return `data:${mime};base64,${base64}`;
   } catch {
     return null; // a missing logo must not block the report
@@ -44,13 +37,8 @@ async function fontFace(source: number, weight: "normal" | "bold") {
   }
 }
 
-export async function buildReportHtml(
-  organization: Organization,
-  report: Report,
-  items: ReportItem[],
-) {
-  const money = (minor: number) =>
-    escapeHtml(formatMoney(minor, organization.currency));
+export async function buildReportHtml(organization: Organization, report: Report, items: ReportItem[]) {
+  const money = (minor: number) => escapeHtml(formatMoney(minor, organization.currency));
   const summary = totals(items);
   // const logo = await logoDataUri(organization.logoFile);
   // Not guarded before: if the logo could not be read in the release build,
@@ -61,10 +49,7 @@ export async function buildReportHtml(
   } catch {
     logo = null;
   }
-  const faces = [
-    await fontFace(Inter_400Regular, "normal"),
-    await fontFace(Inter_700Bold, "bold"),
-  ].join("\n");
+  const faces = [await fontFace(Inter_400Regular, "normal"), await fontFace(Inter_700Bold, "bold")].join("\n");
 
   const rows = items
     .map(
@@ -128,11 +113,7 @@ export async function buildReportHtml(
 }
 
 /** Makes the real PDF and gives it the report number as its file name, so the share sheet shows a clear name. */
-async function createPdfFile(
-  organization: Organization,
-  report: Report,
-  items: ReportItem[],
-) {
+async function createPdfFile(organization: Organization, report: Report, items: ReportItem[]) {
   const html = await buildReportHtml(organization, report, items);
   const { uri } = await Print.printToFileAsync({ html, ...PAGE });
   const target = new File(Paths.cache, `${report.number}.pdf`);
@@ -141,13 +122,8 @@ async function createPdfFile(
   return target.uri;
 }
 
-export async function sharePdf(
-  organization: Organization,
-  report: Report,
-  items: ReportItem[],
-) {
-  if (!(await Sharing.isAvailableAsync()))
-    throw new Error("Sharing is not available on this device");
+export async function sharePdf(organization: Organization, report: Report, items: ReportItem[]) {
+  if (!(await Sharing.isAvailableAsync())) throw new Error("Sharing is not available on this device");
   const uri = await createPdfFile(organization, report, items);
   await Sharing.shareAsync(uri, {
     mimeType: "application/pdf",
@@ -156,11 +132,7 @@ export async function sharePdf(
   });
 }
 
-export async function printPdf(
-  organization: Organization,
-  report: Report,
-  items: ReportItem[],
-) {
+export async function printPdf(organization: Organization, report: Report, items: ReportItem[]) {
   const html = await buildReportHtml(organization, report, items);
   await Print.printAsync({ html, ...PAGE });
 }

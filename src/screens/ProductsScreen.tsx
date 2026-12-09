@@ -2,19 +2,11 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import {
-  Button,
-  Chip,
-  Searchbar,
-  Snackbar,
-  Surface,
-  Text,
-} from "react-native-paper";
+import { Button, Chip, Searchbar, Snackbar, Surface, Text } from "react-native-paper";
 import { AppHeader } from "../components/AppHeader";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyState } from "../components/EmptyState";
 import { ProductDialog } from "../components/ProductDialog";
-import { useOrganization } from "../context/OrganizationContext";
 import {
   addProduct,
   deleteProduct,
@@ -27,17 +19,17 @@ import {
 import { colors, spacing } from "../theme";
 import { CURRENCIES } from "../utils/currency";
 import { formatMoney } from "../utils/money";
+import { ORGANIZATION } from "../config";
+
+const organization = ORGANIZATION;
 
 export function ProductsScreen() {
   const db = useSQLiteContext();
-  const { organization } = useOrganization();
   const [products, setProducts] = useState<ManagedProduct[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [search, setSearch] = useState("");
   // undefined = dialog closed, null = adding, a product = editing
-  const [dialog, setDialog] = useState<ManagedProduct | null | undefined>(
-    undefined,
-  );
+  const [dialog, setDialog] = useState<ManagedProduct | null | undefined>(undefined);
   const [removing, setRemoving] = useState<ManagedProduct | null>(null);
   const [message, setMessage] = useState("");
 
@@ -56,18 +48,13 @@ export function ProductsScreen() {
     }, [load]),
   );
 
-  const symbol = CURRENCIES.find(
-    (c) => c.value === organization.currency,
-  )!.label.split(" ")[0];
-  const shown = products.filter((p) =>
-    p.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
+  const symbol = CURRENCIES.find((c) => c.value === organization.currency)!.label.split(" ")[0];
+  const shown = products.filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   const save = async (name: string, priceMinor: number) => {
     const editing = dialog;
     try {
-      if (await productNameExists(db, name, editing?.id))
-        return "A product with this name already exists";
+      if (await productNameExists(db, name, editing?.id)) return "A product with this name already exists";
       if (editing) await updateProduct(db, editing.id, name, priceMinor);
       else await addProduct(db, name, priceMinor);
     } catch {
@@ -104,11 +91,7 @@ export function ProductsScreen() {
     <View style={styles.screen}>
       <AppHeader title="Products" icon="package-variant-closed" />
       <View style={styles.top}>
-        <Searchbar
-          placeholder="Search products"
-          value={search}
-          onChangeText={setSearch}
-        />
+        <Searchbar placeholder="Search products" value={search} onChangeText={setSearch} />
         <Button mode="contained" icon="plus" onPress={() => setDialog(null)}>
           Add Product
         </Button>
@@ -117,14 +100,8 @@ export function ProductsScreen() {
       {loaded && shown.length === 0 ? (
         <EmptyState
           icon="package-variant-closed"
-          title={
-            products.length === 0 ? "No products yet" : "No matching products"
-          }
-          message={
-            products.length === 0
-              ? "Add products here to pick them quickly in daily reports."
-              : "Try a different search."
-          }
+          title={products.length === 0 ? "No products yet" : "No matching products"}
+          message={products.length === 0 ? "Add products here to pick them quickly in daily reports." : "Try a different search."}
         />
       ) : (
         <FlatList
@@ -138,23 +115,12 @@ export function ProductsScreen() {
                 <Text variant="bodyMedium" style={styles.muted}>
                   {formatMoney(item.priceMinor, organization.currency)}
                 </Text>
-                <Chip
-                  compact
-                  icon={item.active ? "check" : "eye-off"}
-                  style={[
-                    styles.chip,
-                    item.active ? styles.active : styles.inactive,
-                  ]}
-                >
+                <Chip compact icon={item.active ? "check" : "eye-off"} style={[styles.chip, item.active ? styles.active : styles.inactive]}>
                   {item.active ? "Active" : "Hidden"}
                 </Chip>
               </View>
               <View style={styles.actions}>
-                <Button
-                  icon="pencil"
-                  accessibilityLabel={`Edit ${item.name}`}
-                  onPress={() => setDialog(item)}
-                >
+                <Button icon="pencil" accessibilityLabel={`Edit ${item.name}`} onPress={() => setDialog(item)}>
                   Edit
                 </Button>
                 <Button
@@ -164,12 +130,7 @@ export function ProductsScreen() {
                 >
                   {item.active ? "Hide" : "Show"}
                 </Button>
-                <Button
-                  icon="delete"
-                  textColor={colors.error}
-                  accessibilityLabel={`Delete ${item.name}`}
-                  onPress={() => setRemoving(item)}
-                >
+                <Button icon="delete" textColor={colors.error} accessibilityLabel={`Delete ${item.name}`} onPress={() => setRemoving(item)}>
                   Delete
                 </Button>
               </View>
@@ -195,11 +156,7 @@ export function ProductsScreen() {
         onCancel={() => setRemoving(null)}
         onConfirm={remove}
       />
-      <Snackbar
-        visible={!!message}
-        onDismiss={() => setMessage("")}
-        duration={2500}
-      >
+      <Snackbar visible={!!message} onDismiss={() => setMessage("")} duration={2500}>
         {message}
       </Snackbar>
     </View>

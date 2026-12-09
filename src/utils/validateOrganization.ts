@@ -4,13 +4,9 @@ export type OrganizationForm = {
   contact: string;
 };
 
-export type OrganizationErrors = Partial<
-  Record<keyof OrganizationForm, string>
->;
+export type OrganizationErrors = Partial<Record<keyof OrganizationForm, string>>;
 
-export function validateOrganization(
-  form: OrganizationForm,
-): OrganizationErrors {
+export function validateOrganization(form: OrganizationForm): OrganizationErrors {
   const errors: OrganizationErrors = {};
   if (!form.name.trim()) errors.name = "Enter the organization name";
   const digits = form.contact.replace(/\D/g, "").length;

@@ -2,8 +2,7 @@ import { File, Paths } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 
 // Only the file name is stored; the app's document folder path can change between installs.
-export const logoUri = (fileName: string) =>
-  new File(Paths.document, fileName).uri;
+export const logoUri = (fileName: string) => new File(Paths.document, fileName).uri;
 
 export async function pickLogo(): Promise<string | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
@@ -17,8 +16,7 @@ export async function pickLogo(): Promise<string | null> {
 
 // The picker returns a temporary file, so copy it somewhere permanent.
 export async function storeLogo(sourceUri: string): Promise<string> {
-  const extension =
-    sourceUri.split(".").pop()?.toLowerCase() === "png" ? "png" : "jpg";
+  const extension = sourceUri.split(".").pop()?.toLowerCase() === "png" ? "png" : "jpg";
   const fileName = `logo-${Date.now()}.${extension}`;
   await new File(sourceUri).copy(new File(Paths.document, fileName));
   return fileName;

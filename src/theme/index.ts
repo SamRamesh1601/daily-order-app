@@ -46,12 +46,12 @@ const bold = face("Inter_700Bold");
 
 const base = MD3LightTheme.fonts;
 
-const type = (
-  variant: (typeof base)["bodyLarge"],
-  weight: typeof regular,
-  fontSize: number,
-  lineHeight: number,
-) => ({ ...variant, ...weight, fontSize, lineHeight });
+const type = (variant: (typeof base)["bodyLarge"], weight: typeof regular, fontSize: number, lineHeight: number) => ({
+  ...variant,
+  ...weight,
+  fontSize,
+  lineHeight,
+});
 
 const fonts: MD3Theme["fonts"] = {
   displayLarge: type(base.displayLarge, bold, 57, 68),

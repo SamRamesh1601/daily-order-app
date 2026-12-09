@@ -1,21 +1,6 @@
 import { useRef, useState } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  TextInput as NativeTextInput,
-  View,
-} from "react-native";
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  List,
-  Portal,
-  Searchbar,
-  SegmentedButtons,
-  Text,
-  TextInput,
-} from "react-native-paper";
+import { ScrollView, StyleSheet, TextInput as NativeTextInput, View } from "react-native";
+import { Button, Checkbox, Dialog, List, Portal, Searchbar, SegmentedButtons, Text, TextInput } from "react-native-paper";
 import type { Product } from "../db/products";
 import type { LineInput } from "../db/reports";
 import { colors, fontSizes, spacing } from "../theme";
@@ -47,27 +32,17 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
   const productTitleRef = useRef<NativeTextInput>(null);
 
   const qty = parseQuantity(quantity);
-  const unitPrice =
-    mode === "saved" ? (selected?.priceMinor ?? null) : parsePrice(price);
-  const matches = products.filter((p) =>
-    p.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
+  const unitPrice = mode === "saved" ? (selected?.priceMinor ?? null) : parsePrice(price);
+  const matches = products.filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   const submit = async () => {
     const lineName = mode === "saved" ? selected?.name : name.trim();
-    if (!lineName)
-      return setError(
-        mode === "saved" ? "Select a product" : "Enter the product name",
-      );
-    if (unitPrice === null)
-      return setError("Enter a unit price above 0 (up to 2 decimals)");
+    if (!lineName) return setError(mode === "saved" ? "Select a product" : "Enter the product name");
+    if (unitPrice === null) return setError("Enter a unit price above 0 (up to 2 decimals)");
     if (qty === null) return setError("Enter a whole quantity above 0");
     setError("");
     setBusy(true);
-    const saved = await onAdd(
-      { name: lineName, priceMinor: unitPrice, quantity: qty },
-      mode === "manual" && saveToProducts,
-    );
+    const saved = await onAdd({ name: lineName, priceMinor: unitPrice, quantity: qty }, mode === "manual" && saveToProducts);
     setBusy(false);
     if (!saved) return;
     setSelected(null);
@@ -92,14 +67,8 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
         ]}
       />
       {mode === "saved" ? (
-        <Button
-          mode="outlined"
-          icon="magnify"
-          onPress={() => setPickerOpen(true)}
-        >
-          {selected
-            ? `${selected.name} — ${formatMoney(selected.priceMinor, currency)}`
-            : "Select saved product"}
+        <Button mode="outlined" icon="magnify" onPress={() => setPickerOpen(true)}>
+          {selected ? `${selected.name} — ${formatMoney(selected.priceMinor, currency)}` : "Select saved product"}
         </Button>
       ) : (
         <TextInput
@@ -109,21 +78,14 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
           value={name}
           onChangeText={(text) => {
             setName(text);
-            setSaveToProducts((prev) => prev && !!text ? prev : !!text)
+            setSaveToProducts((prev) => (prev && !!text ? prev : !!text));
           }}
           style={{ fontSize: fontSizes.input }}
         />
       )}
       <View style={styles.row}>
         {mode === "manual" ? (
-          <AppTextInput
-            icon="cash"
-            label="Price *"
-            keyboardType="decimal-pad"
-            value={price}
-            onChangeText={setPrice}
-            style={styles.flex}
-          />
+          <AppTextInput icon="cash" label="Price *" keyboardType="decimal-pad" value={price} onChangeText={setPrice} style={styles.flex} />
         ) : null}
         <AppTextInput
           icon="counter"
@@ -146,34 +108,18 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
       ) : null}
       <View style={styles.amount}>
         <Text variant="bodyLarge">Amount</Text>
-        <Text variant="titleMedium">
-          {formatMoney((unitPrice ?? 0) * (qty ?? 0), currency)}
-        </Text>
+        <Text variant="titleMedium">{formatMoney((unitPrice ?? 0) * (qty ?? 0), currency)}</Text>
       </View>
       {error ? <ErrorText>{error}</ErrorText> : null}
-      <Button
-        mode="contained"
-        icon="plus-circle"
-        onPress={submit}
-        loading={busy}
-        disabled={busy}
-      >
+      <Button mode="contained" icon="plus-circle" onPress={submit} loading={busy} disabled={busy}>
         Add Product
       </Button>
 
       <Portal>
-        <Dialog
-          visible={pickerOpen}
-          onDismiss={() => setPickerOpen(false)}
-          style={styles.dialog}
-        >
+        <Dialog visible={pickerOpen} onDismiss={() => setPickerOpen(false)} style={styles.dialog}>
           <Dialog.Title>Saved products</Dialog.Title>
           <Dialog.Content>
-            <Searchbar
-              placeholder="Search products"
-              value={search}
-              onChangeText={setSearch}
-            />
+            <Searchbar placeholder="Search products" value={search} onChangeText={setSearch} />
           </Dialog.Content>
           <Dialog.ScrollArea style={styles.list}>
             <ScrollView keyboardShouldPersistTaps="handled">
@@ -194,9 +140,7 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
               ))}
               {matches.length === 0 ? (
                 <Text style={styles.none}>
-                  {products.length === 0
-                    ? 'No saved products yet. Use Manual and tick "Save to Products".'
-                    : "No matching products."}
+                  {products.length === 0 ? 'No saved products yet. Use Manual and tick "Save to Products".' : "No matching products."}
                 </Text>
               ) : null}
             </ScrollView>

@@ -29,10 +29,7 @@ export function ProductSuggestions({ products, onPick }: Props) {
           key={product.id}
           onPress={() => onPick(product)}
           accessibilityRole="button"
-          accessibilityLabel={`${product.name}, ${formatMoney(
-            product.priceMinor,
-            ORGANIZATION.currency,
-          )}`}
+          accessibilityLabel={`${product.name}, ${formatMoney(product.priceMinor, ORGANIZATION.currency)}`}
           style={({ pressed }) => [styles.item, pressed && styles.pressed]}
         >
           <Icon source="package-variant" size={24} color={colors.secondary} />

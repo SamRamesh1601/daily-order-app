@@ -14,16 +14,9 @@ type Props = {
   onSave: (name: string, priceMinor: number) => Promise<string | null>;
 };
 
-export function ProductDialog({
-  product,
-  currencySymbol,
-  onCancel,
-  onSave,
-}: Props) {
+export function ProductDialog({ product, currencySymbol, onCancel, onSave }: Props) {
   const [name, setName] = useState(product?.name ?? "");
-  const [price, setPrice] = useState(
-    product ? String(product.priceMinor / 100) : "",
-  );
+  const [price, setPrice] = useState(product ? String(product.priceMinor / 100) : "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -31,8 +24,7 @@ export function ProductDialog({
     const trimmed = name.trim();
     const minor = parsePrice(price);
     if (!trimmed) return setError("Enter the product name");
-    if (minor === null)
-      return setError("Enter a price above 0 (up to 2 decimals)");
+    if (minor === null) return setError("Enter a price above 0 (up to 2 decimals)");
     setBusy(true);
     const problem = await onSave(trimmed, minor);
     if (problem) {
@@ -71,13 +63,7 @@ export function ProductDialog({
           <Button icon="close" onPress={onCancel}>
             Cancel
           </Button>
-          <Button
-            mode="contained"
-            icon="content-save"
-            onPress={save}
-            loading={busy}
-            disabled={busy}
-          >
+          <Button mode="contained" icon="content-save" onPress={save} loading={busy} disabled={busy}>
             Save
           </Button>
         </Dialog.Actions>

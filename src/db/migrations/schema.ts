@@ -1,13 +1,9 @@
-// Money is stored as whole paise/cents (integers) to avoid rounding errors.
-export const SCHEMA_VERSION = 2;
-
 export const SCHEMA_V1 = `
 CREATE TABLE organization (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   name TEXT NOT NULL,
   address TEXT NOT NULL,
   contact TEXT NOT NULL,
-  head_office TEXT NOT NULL,
   currency TEXT NOT NULL,
   footer TEXT NOT NULL DEFAULT '',
   logo_file TEXT

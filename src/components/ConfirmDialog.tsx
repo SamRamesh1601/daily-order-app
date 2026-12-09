@@ -10,14 +10,7 @@ type Props = {
   onConfirm: () => void;
 };
 
-export function ConfirmDialog({
-  visible,
-  title,
-  message,
-  confirmLabel,
-  onCancel,
-  onConfirm,
-}: Props) {
+export function ConfirmDialog({ visible, title, message, confirmLabel, onCancel, onConfirm }: Props) {
   return (
     <Portal>
       <Dialog visible={visible} onDismiss={onCancel}>

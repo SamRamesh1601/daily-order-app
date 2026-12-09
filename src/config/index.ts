@@ -11,5 +11,4 @@ export const ORGANIZATION: Organization = {
   address: "",
   contact: "+91 7904805681",
   footer: "Every Snack, A Happy Moment! - WHOLESALE & RETAIL",
-
 };

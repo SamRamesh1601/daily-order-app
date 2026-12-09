@@ -3,15 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { Icon, Surface, Text } from "react-native-paper";
 import { colors, spacing } from "../theme";
 
-export function FormSection({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: string;
-  children: ReactNode;
-}) {
+export function FormSection({ title, icon, children }: { title: string; icon: string; children: ReactNode }) {
   return (
     <Surface elevation={0} style={styles.section}>
       <View style={styles.heading}>

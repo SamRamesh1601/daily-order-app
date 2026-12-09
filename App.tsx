@@ -1,10 +1,4 @@
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from "@expo-google-fonts/inter";
 import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
@@ -12,8 +6,8 @@ import { PaperProvider } from "react-native-paper";
 import { en, registerTranslation } from "react-native-paper-dates";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { migrate } from "./src/db/migrations/migrate";
-import { RootNavigator } from "./src/navigation/RootNavigator";
 import { theme } from "./src/theme";
+import StackRouter from "./src/navigation/StackRouter";
 
 registerTranslation("en", en);
 
@@ -40,7 +34,7 @@ export default function App() {
       <PaperProvider theme={theme}>
         <SQLiteProvider databaseName="daily-orders.db" onInit={migrate}>
           <NavigationContainer theme={navigationTheme}>
-            <RootNavigator />
+            <StackRouter />
             <StatusBar style="dark" />
           </NavigationContainer>
         </SQLiteProvider>

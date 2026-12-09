@@ -21,11 +21,7 @@ const STYLES = {
   },
 };
 
-export function ReportStatusChip({
-  status,
-}: {
-  status: ReportStatus | "none";
-}) {
+export function ReportStatusChip({ status }: { status: ReportStatus | "none" }) {
   const { label, icon, background } = STYLES[status];
   return (
     <Chip compact icon={icon} style={{ backgroundColor: background }}>

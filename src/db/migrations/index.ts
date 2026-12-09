@@ -1,5 +1,5 @@
 // Each entry upgrades the database by one version (PRAGMA user_version).
-import { SCHEMA_V1 } from '../schema';
+import { SCHEMA_V1 } from "./schema";
 
 export const MIGRATIONS: string[] = [
   // v1: initial schema
