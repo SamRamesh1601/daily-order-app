@@ -107,7 +107,10 @@ export function AddProductForm({ products, currency, onAdd }: Props) {
           mode="outlined"
           label="Product *"
           value={name}
-          onChangeText={setName}
+          onChangeText={(text) => {
+            setName(text);
+            setSaveToProducts((prev) => prev && !!text ? prev : !!text)
+          }}
           style={{ fontSize: fontSizes.input }}
         />
       )}

@@ -92,7 +92,6 @@ export function ReportEditor({
     }, [load]),
   );
 
-  // Every change is written straight to the database, then re-read.
   const run = async (
     change: () => Promise<number | void>,
     success?: string,
@@ -126,12 +125,19 @@ export function ReportEditor({
       fromEditor: true,
     });
 
+  const onReset = () => {
+    setItems([]);
+    setReport(null);
+    setMessage("")
+  }
+
   return (
     <View style={styles.screen}>
       <AppHeader
-        title="Daily Order Report"
+        title="Order Report"
         icon="file-document"
         onBack={onBack}
+        onRefresh={reportId ? undefined : onReset}
       />
       <View style={styles.meta}>
         <View style={styles.flex}>
