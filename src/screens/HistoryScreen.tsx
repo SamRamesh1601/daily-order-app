@@ -217,8 +217,6 @@ const styles = StyleSheet.create({
   count: { color: colors.textSecondary, marginBottom: spacing.xs },
   reset: { alignSelf: "center", marginBottom: spacing.xxl },
 fab: {
-  position: "absolute",
-  right: spacing.xl,
   bottom: spacing.xl,
   borderRadius: 30,
   elevation: 6,
@@ -226,7 +224,9 @@ fab: {
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.18,
   shadowRadius: 8,
-},
+  alignSelf: 'center',
+  width: "80%"
+},  
 
 fabContent: {
   height: 56,
