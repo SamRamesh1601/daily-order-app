@@ -1,5 +1,5 @@
 import type { SQLiteDatabase } from "expo-sqlite";
-import { reportNumber, todayKey } from "../utils/date";
+import { reportNumber } from "../utils/date";
 
 export type ReportStatus = "draft" | "generated" | "submitted";
 
@@ -24,6 +24,23 @@ export function listReports(db: SQLiteDatabase) {
   );
 }
 
+export async function deleteReportINDB(
+  db: SQLiteDatabase,
+  reportId: number,
+) {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `DELETE FROM report_items WHERE report_id = ?`,
+      [reportId],
+    );
+
+    await db.runAsync(
+      `DELETE FROM reports WHERE id = ?`,
+      [reportId],
+    );
+  });
+}
+
 export type Report = {
   id: number;
   date: string;
@@ -35,8 +52,6 @@ export type ReportItem = LineInput & { id: number };
 
 const REPORT_COLUMNS =
   "id, report_date AS date, report_number AS number, status";
-// Submitted reports are locked: every write below carries this condition.
-const UNLOCKED = `report_id IN (SELECT id FROM reports WHERE status != 'submitted')`;
 
 export const getReport = (db: SQLiteDatabase, id: number) =>
   db.getFirstAsync<Report>(
@@ -56,20 +71,19 @@ export const listItems = (db: SQLiteDatabase, reportId: number) =>
     [reportId],
   );
 
-// A change after the PDF was made means the PDF is out of date.
-const backToDraft = (db: SQLiteDatabase, reportId: number) =>
-  db.runAsync(
-    `UPDATE reports SET status = 'draft' WHERE id = ? AND status = 'generated'`,
-    [reportId],
-  );
-
-/** Adds a line. With no reportId, the report for `date` (today by default) is created first. Returns the report id. */
-export async function addItem(
+/**
+ * Replaces all lines of a report with `lines`. The report for `date` is created
+ * on the first save. Any save puts the report back to "draft", because an
+ * earlier PDF no longer matches. Returns the report id, or null when there is
+ * nothing to save yet.
+ */
+export async function saveLines(
   db: SQLiteDatabase,
   reportId: number | null,
-  line: LineInput,
-  date = todayKey(),
+  date: string,
+  lines: LineInput[],
 ) {
+  if (reportId === null && lines.length === 0) return null;
   let id = reportId;
   await db.withTransactionAsync(async () => {
     if (id === null) {
@@ -79,68 +93,30 @@ export async function addItem(
       );
       id = (await getReportByDate(db, date))!.id;
     }
-    const result = await db.runAsync(
-      `INSERT INTO report_items (report_id, name, price_minor, quantity)
-       SELECT id, ?, ?, ? FROM reports WHERE id = ? AND status != 'submitted'`,
-      [line.name, line.priceMinor, line.quantity, id],
+    await db.runAsync("DELETE FROM report_items WHERE report_id = ?", [id]);
+    for (const line of lines) {
+      await db.runAsync(
+        "INSERT INTO report_items (report_id, name, price_minor, quantity) VALUES (?, ?, ?, ?)",
+        [id, line.name, line.priceMinor, line.quantity],
+      );
+    }
+    await db.runAsync(
+      "UPDATE reports SET status = 'draft', submitted_at = NULL WHERE id = ?",
+      [id],
     );
-    if (result.changes === 0) throw new Error("Report is locked");
-    await backToDraft(db, id);
   });
-  return id!;
+  return id;
 }
 
-export async function updateItem(
-  db: SQLiteDatabase,
-  reportId: number,
-  itemId: number,
-  line: LineInput,
-) {
-  const result = await db.runAsync(
-    `UPDATE report_items SET name = ?, price_minor = ?, quantity = ? WHERE id = ? AND ${UNLOCKED}`,
-    [line.name, line.priceMinor, line.quantity, itemId],
-  );
-  if (result.changes > 0) await backToDraft(db, reportId);
-}
-
-export async function changeQuantity(
-  db: SQLiteDatabase,
-  reportId: number,
-  itemId: number,
-  delta: number,
-) {
-  const result = await db.runAsync(
-    `UPDATE report_items SET quantity = quantity + ? WHERE id = ? AND quantity + ? > 0 AND ${UNLOCKED}`,
-    [delta, itemId, delta],
-  );
-  if (result.changes > 0) await backToDraft(db, reportId);
-}
-
-export async function deleteItem(
-  db: SQLiteDatabase,
-  reportId: number,
-  itemId: number,
-) {
-  const result = await db.runAsync(
-    `DELETE FROM report_items WHERE id = ? AND ${UNLOCKED}`,
-    [itemId],
-  );
-  if (result.changes > 0) await backToDraft(db, reportId);
-}
-
-/** Marks the PDF as made. Does nothing for a submitted (locked) report. */
-export async function markGenerated(db: SQLiteDatabase, reportId: number) {
-  await db.runAsync(
-    `UPDATE reports SET status = 'generated' WHERE id = ? AND status IN ('draft', 'generated')`,
+/** Records that the PDF was shared. A submitted bill keeps its status. */
+export const markGenerated = (db: SQLiteDatabase, reportId: number) =>
+  db.runAsync(
+    "UPDATE reports SET status = 'generated' WHERE id = ? AND status = 'draft'",
     [reportId],
   );
-}
 
-/** Locks a report whose PDF was generated. Returns false if it was not in the generated state. */
-export async function markSubmitted(db: SQLiteDatabase, reportId: number) {
-  const result = await db.runAsync(
-    `UPDATE reports SET status = 'submitted', submitted_at = ? WHERE id = ? AND status = 'generated'`,
+export const markSubmitted = (db: SQLiteDatabase, reportId: number) =>
+  db.runAsync(
+    "UPDATE reports SET status = 'submitted', submitted_at = ? WHERE id = ?",
     [new Date().toISOString(), reportId],
   );
-  return result.changes > 0;
-}

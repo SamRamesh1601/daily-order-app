@@ -15,17 +15,14 @@ import { getOrganization, Organization } from "../db/organization";
 import { OrganizationSetupScreen } from "../screens/OrganizationSetupScreen";
 import { ReportEditor } from "../screens/ReportEditor";
 import { NewReportScreen } from "../screens/NewReportScreen";
-import { PdfPreviewScreen } from "../screens/PdfPreviewScreen";
-import { ReportSummaryScreen } from "../screens/ReportSummaryScreen";
 import { MainTabs } from "./MainTabs";
+import { HistoryScreen } from "../screens/HistoryScreen";
 
 export type RootStackParamList = {
-  Main: undefined;
   NewReport: undefined;
+  History: undefined;
   OrganizationProfile: undefined;
   ReportEntry: { reportId: number };
-  ReportSummary: { reportId: number; fromEditor?: boolean };
-  PdfPreview: { reportId: number };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -89,15 +86,13 @@ export function RootNavigator() {
   return (
     <OrganizationContext.Provider value={{ organization, setOrganization }}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Main" component={MainTabs} />
+        <Stack.Screen name="History" component={HistoryScreen} />
         <Stack.Screen name="NewReport" component={NewReportScreen} />
         <Stack.Screen
           name="OrganizationProfile"
           component={OrganizationProfile}
         />
         <Stack.Screen name="ReportEntry" component={ReportEntry} />
-        <Stack.Screen name="ReportSummary" component={ReportSummaryScreen} />
-        <Stack.Screen name="PdfPreview" component={PdfPreviewScreen} />
       </Stack.Navigator>
     </OrganizationContext.Provider>
   );

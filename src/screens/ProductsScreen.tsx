@@ -5,8 +5,6 @@ import { FlatList, StyleSheet, View } from "react-native";
 import {
   Button,
   Chip,
-  Divider,
-  Icon,
   Searchbar,
   Snackbar,
   Surface,
@@ -26,7 +24,7 @@ import {
   setProductActive,
   updateProduct,
 } from "../db/products";
-import { colors, fontSizes, spacing, theme } from "../theme";
+import { colors, spacing } from "../theme";
 import { CURRENCIES } from "../utils/currency";
 import { formatMoney } from "../utils/money";
 
@@ -134,73 +132,24 @@ export function ProductsScreen() {
           keyExtractor={(p) => String(p.id)}
           contentContainerStyle={styles.list}
           renderItem={({ item }) => (
-    
-<Surface
-  elevation={1}
-  style={[
-    styles.card,
-    {
-      backgroundColor: theme.colors.surface,
-      borderRadius: theme.roundness * 3,
-    },
-  ]}
->
-  <View style={styles.cardContent}>
-    {/* Product information */}
-    <View style={styles.topRow}>
-      <View style={styles.info}>
-        <Text
-          style={[
-            styles.itemName,
-            {
-              color: theme.colors.onSurface,
-              fontSize: fontSizes.listTitle,
-            },
-          ]}
-        >
-          {item.name}
-        </Text>
-
-        <Text
-          variant="titleLarge"
-          style={{ color: theme.colors.primary }}
-        >
-          {formatMoney(item.priceMinor, organization.currency)}
-        </Text>
-      </View>
-
-      {/* Visibility status */}
-      <View
-        style={[
-          styles.statusBadge,
-          {
-            backgroundColor: item.active
-              ? theme.colors.secondaryContainer
-              : theme.colors.surfaceVariant,
-          },
-        ]}
-      >
-        <Text
-          variant="labelMedium"
-          style={{
-            color: item.active
-              ? theme.colors.onSecondaryContainer
-              : theme.colors.onSurfaceVariant,
-          }}
-        >
-          {item.active ? "Active" : "Hidden"}
-        </Text>
-      </View>
-    </View>
-
-    <Divider
-      style={[
-        styles.divider,
-        { backgroundColor: theme.colors.outlineVariant },
-      ]}
-    />
-
-        <View style={styles.actions}>
+            <Surface elevation={0} style={styles.row}>
+              <View style={styles.info}>
+                <Text variant="titleMedium">{item.name}</Text>
+                <Text variant="bodyMedium" style={styles.muted}>
+                  {formatMoney(item.priceMinor, organization.currency)}
+                </Text>
+                <Chip
+                  compact
+                  icon={item.active ? "check" : "eye-off"}
+                  style={[
+                    styles.chip,
+                    item.active ? styles.active : styles.inactive,
+                  ]}
+                >
+                  {item.active ? "Active" : "Hidden"}
+                </Chip>
+              </View>
+              <View style={styles.actions}>
                 <Button
                   icon="pencil"
                   accessibilityLabel={`Edit ${item.name}`}
@@ -224,9 +173,7 @@ export function ProductsScreen() {
                   Delete
                 </Button>
               </View>
-  </View>
-</Surface>
-
+            </Surface>
           )}
         />
       )}
@@ -289,52 +236,4 @@ const styles = StyleSheet.create({
   chip: { alignSelf: "flex-start" },
   active: { backgroundColor: colors.primaryContainer },
   inactive: { backgroundColor: "#F3F4F6" },
-
-  topRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-  },
-
-  card: {
-    marginVertical: spacing.xs,
-    marginHorizontal: spacing.xs,
-    overflow: "hidden",
-  },
-
-  cardContent: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-
-  itemName: {
-    fontWeight: "normal",
-    lineHeight: 26,
-  },
-
-  statusBadge: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: 20,
-  },
-
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    marginVertical: spacing.md,
-  },
-
-  bottomRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-  },
-
-  visibilityInfo: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-
 });

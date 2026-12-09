@@ -7,7 +7,6 @@ import { StyleSheet, View } from "react-native";
 import { FAB, Icon, Text, TouchableRipple } from "react-native-paper";
 import { DashboardScreen } from "../screens/DashboardScreen";
 import { HistoryScreen } from "../screens/HistoryScreen";
-import { ProductsScreen } from "../screens/ProductsScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { colors, spacing } from "../theme";
 import type { RootStackParamList } from "./RootNavigator";
@@ -15,7 +14,6 @@ import type { RootStackParamList } from "./RootNavigator";
 export type MainTabParamList = {
   Dashboard: undefined;
   History: undefined;
-  Products: undefined;
   Settings: undefined;
 };
 
@@ -33,12 +31,6 @@ const tabs = [
     label: "History",
     icon: "history",
     component: HistoryScreen,
-  },
-  {
-    name: "Products",
-    label: "Products",
-    icon: "package-variant-closed",
-    component: ProductsScreen,
   },
   {
     name: "Settings",
@@ -92,7 +84,6 @@ function TabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
     <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
       <View style={styles.row}>
         {item(0)}
-        {item(1)}
         <View style={styles.fabGap}>
           <Text
             variant="labelSmall"
@@ -102,22 +93,27 @@ function TabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
             New
           </Text>
         </View>
+        {item(1)}
         {item(2)}
-        {item(3)}
       </View>
       <View style={styles.fabWrap} pointerEvents="box-none">
-        <FAB
-          icon="plus"
-          size="medium"
-          color="#FFFFFF"
-          accessibilityLabel="New report"
-          style={styles.fab}
-          onPress={() =>
-            navigation
-              .getParent<NativeStackNavigationProp<RootStackParamList>>()
-              ?.navigate("NewReport")
-          }
-        />
+        <View style={styles.item} />
+        <View style={styles.fabSlot} pointerEvents="box-none">
+          <FAB
+            icon="plus"
+            size="medium"
+            color="#FFFFFF"
+            accessibilityLabel="New invoice"
+            style={styles.fab}
+            onPress={() =>
+              navigation
+                .getParent<NativeStackNavigationProp<RootStackParamList>>()
+                ?.navigate("NewReport")
+            }
+          />
+        </View>
+        <View style={styles.item} />
+        <View style={styles.item} />
       </View>
     </View>
   );
@@ -175,12 +171,14 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   fabLabel: { color: colors.primary },
+  // Same widths as the row above, so the button sits exactly over its gap.
   fabWrap: {
     position: "absolute",
     left: 0,
     right: 0,
     top: -28,
-    alignItems: "center",
+    flexDirection: "row",
   },
+  fabSlot: { width: 72, alignItems: "center" },
   fab: { backgroundColor: colors.primary, borderRadius: 18 },
 });

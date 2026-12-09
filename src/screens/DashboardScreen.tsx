@@ -37,18 +37,18 @@ const TODAY_STATES = {
   },
   draft: {
     title: "Draft in progress",
-    action: "Resume Draft Report",
+    action: "Continue Invoice",
     icon: "file-document-edit",
   },
   generated: {
-    title: "PDF generated",
-    action: "Preview & Share PDF",
-    icon: "share-variant",
+    title: "PDF shared",
+    action: "Open Invoice",
+    icon: "file-document",
   },
   submitted: {
-    title: "Marked as submitted",
-    action: "View Locked Report",
-    icon: "lock",
+    title: "Bill submitted",
+    action: "Open Invoice",
+    icon: "file-document",
   },
 };
 
@@ -88,11 +88,8 @@ export function DashboardScreen() {
     }, [db]),
   );
 
-  // Drafts open in the editor; generated and submitted reports open in the PDF preview.
   const openReport = (report: ReportSummary) =>
-    report.status === "draft"
-      ? navigation.navigate("ReportEntry", { reportId: report.id })
-      : navigation.navigate("PdfPreview", { reportId: report.id });
+    navigation.navigate("ReportEntry", { reportId: report.id });
 
   const { todayReport, previous, monthCount, monthSubmitted } =
     summarizeDashboard(reports, today);
@@ -182,7 +179,7 @@ export function DashboardScreen() {
                 icon={state.icon}
                 contentStyle={styles.button}
                 onPress={() =>
-                  todayReport && status !== "draft"
+                  todayReport
                     ? openReport(todayReport)
                     : navigation.navigate("NewReport")
                 }

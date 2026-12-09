@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { Icon, Surface, Text, TouchableRipple } from "react-native-paper";
+import { Button, Icon, Surface, Text, TouchableRipple } from "react-native-paper";
 import type { ReportSummary } from "../db/reports";
 import { colors, spacing } from "../theme";
 import type { CurrencyCode } from "../utils/currency";
@@ -11,10 +11,12 @@ export function ReportListItem({
   report,
   currency,
   onPress,
+  onDelete
 }: {
   report: ReportSummary;
   currency: CurrencyCode;
   onPress: () => void;
+  onDelete: () => void;
 }) {
   return (
     <Surface elevation={0}>
@@ -30,12 +32,21 @@ export function ReportListItem({
               {report.number}
             </Text>
           </View>
-          <View style={styles.right}>
-            <Text variant="titleSmall">
-              {formatMoney(report.totalMinor, currency)}
-            </Text>
-            <ReportStatusChip status={report.status} />
-          </View>
+<View style={styles.right}>
+  <Text variant="titleSmall">
+    {formatMoney(report.totalMinor, currency)}
+  </Text>
+
+  <Button
+    icon="delete"
+    mode="contained"
+    buttonColor={colors.error}
+    onPress={onDelete}
+    accessibilityLabel={`Delete ${report.number}`}
+  >
+    Delete
+  </Button>
+</View>
           <Icon source="chevron-right" size={24} color={colors.textSecondary} />
         </View>
       </TouchableRipple>
@@ -47,8 +58,8 @@ const styles = StyleSheet.create({
   touch: { borderRadius: 12 },
   row: {
     flexDirection: "row",
+      alignItems: "center",
     justifyContent: "space-between",
-    alignItems: "center",
     gap: spacing.sm,
     backgroundColor: colors.surface,
     borderWidth: 1,
@@ -57,6 +68,11 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   left: { flex: 1, gap: spacing.xs },
-  right: { alignItems: "flex-end", gap: spacing.xs },
+  right: {
+  alignItems: "flex-end",
+  justifyContent: "flex-end",
+  gap: spacing.xs,
+  alignSelf: "stretch",
+},
   muted: { color: colors.textSecondary },
 });

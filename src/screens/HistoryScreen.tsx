@@ -3,13 +3,13 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, ScrollView, StyleSheet, View } from "react-native";
-import { Button, Chip, Searchbar, Text } from "react-native-paper";
+import { Button, Chip, FAB, Searchbar, Text } from "react-native-paper";
 import { DatePickerModal } from "react-native-paper-dates";
 import { AppHeader } from "../components/AppHeader";
 import { EmptyState } from "../components/EmptyState";
 import { ReportListItem } from "../components/ReportListItem";
 import { useOrganization } from "../context/OrganizationContext";
-import { listReports, ReportStatus, ReportSummary } from "../db/reports";
+import { deleteReportINDB, listReports, ReportStatus, ReportSummary } from "../db/reports";
 import type { RootStackParamList } from "../navigation/RootNavigator";
 import { colors, spacing } from "../theme";
 import { formatDate, fromDateKey, todayKey } from "../utils/date";
@@ -76,22 +76,27 @@ export function HistoryScreen() {
     setDateFilter(null);
   };
 
-  // Drafts reopen in the editor; generated and submitted reports open in the PDF preview.
   const open = (report: ReportSummary) =>
-    report.status === "draft"
-      ? navigation.navigate("ReportEntry", { reportId: report.id })
-      : navigation.navigate("PdfPreview", { reportId: report.id });
+    navigation.navigate("ReportEntry", { reportId: report.id });
+
+  const deleteReport = (report: ReportSummary) => {
+    const id = report.id
+    deleteReportINDB(db,id)
+   setReports((prev) => {
+    return prev.filter((item) => item.id !== id)
+   });
+  }
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Report History" icon="history" />
+      <AppHeader title="RPC Snacks" />
       <View style={styles.filters}>
         <Searchbar
-          placeholder="Search report number or date"
+          placeholder="Search date or words"
           value={search}
           onChangeText={setSearch}
         />
-        <ScrollView
+        {/* <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chips}
@@ -115,7 +120,7 @@ export function HistoryScreen() {
               {s.label}
             </Chip>
           ))}
-        </ScrollView>
+        </ScrollView> */}
       </View>
 
       {failed ? (
@@ -150,6 +155,7 @@ export function HistoryScreen() {
               report={item}
               currency={organization.currency}
               onPress={() => open(item)}
+              onDelete={() => deleteReport(item)}
             />
           )}
           contentContainerStyle={styles.list}
@@ -160,6 +166,17 @@ export function HistoryScreen() {
           }
         />
       )}
+
+        <FAB
+            icon="plus"
+            size="medium"
+            color="#FFFFFF"
+            accessibilityLabel="New invoice"
+            style={styles.fab}
+            onPress={() =>
+              navigation.navigate("NewReport")
+            }
+          />
 
       <DatePickerModal
         locale="en"
@@ -193,4 +210,11 @@ const styles = StyleSheet.create({
   },
   count: { color: colors.textSecondary, marginBottom: spacing.xs },
   reset: { alignSelf: "center", marginBottom: spacing.xxl },
+fab: {
+  position: "absolute",
+  right: spacing.xl,
+  bottom: spacing.xl,
+  backgroundColor: colors.primary,
+},
+
 });
