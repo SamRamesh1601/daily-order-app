@@ -7,12 +7,14 @@ import ReportsList from "../screens/ReportsList";
 import { NewReportScreen } from "../screens/NewReport";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../theme";
+import { ProductsScreen } from "../screens/ProductsScreen";
 
 export type RootStackParamList = {
   NewReport: undefined;
   History: undefined;
   OrganizationProfile: undefined;
   ReportEntry: { reportId: number };
+  ProductsScreen: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -33,6 +35,7 @@ export default function StackRouter() {
         <Stack.Screen name="History" component={ReportsList} />
         <Stack.Screen name="NewReport" component={NewReportScreen} />
         <Stack.Screen name="ReportEntry" component={ReportEntry} />
+        <Stack.Screen name="ProductsScreen" component={ProductsScreen} />
       </Stack.Navigator>
     </SafeAreaView>
   );

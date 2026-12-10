@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { Button, FAB, Searchbar, Text } from "react-native-paper";
+import { Button, Searchbar, Text } from "react-native-paper";
 import { DatePickerModal } from "react-native-paper-dates";
 import { AppHeader } from "../components/AppHeader";
 import { EmptyState } from "../components/EmptyState";
@@ -13,6 +13,7 @@ import type { RootStackParamList } from "../navigation/StackRouter";
 import { colors, spacing, theme } from "../theme";
 import { formatDate, fromDateKey, todayKey } from "../utils/date";
 import { ORGANIZATION } from "../config";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 
 export default function ReportsList() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -24,6 +25,7 @@ export default function ReportsList() {
   const [status, setStatus] = useState<ReportStatus | "all">("all");
   const [dateFilter, setDateFilter] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [removing, setRemoving] = useState<ReportSummary | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -67,7 +69,7 @@ export default function ReportsList() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title={ORGANIZATION.name} />
+      <AppHeader showLogo title={ORGANIZATION.name} />
       <View style={styles.filters}>
         <Searchbar placeholder="Search date or words" value={search} onChangeText={setSearch} />
       </View>
@@ -96,7 +98,7 @@ export default function ReportsList() {
           data={filtered}
           keyExtractor={(report) => String(report.id)}
           renderItem={({ item }) => (
-            <ReportListItem report={item} currency={ORGANIZATION.currency} onPress={() => open(item)} onDelete={() => deleteReport(item)} />
+            <ReportListItem report={item} currency={ORGANIZATION.currency} onPress={() => open(item)} onDelete={() => setRemoving(item)} />
           )}
           keyboardDismissMode="on-drag"
           contentContainerStyle={styles.list}
@@ -121,6 +123,20 @@ export default function ReportsList() {
         New Report
       </Button>
 
+       {removing &&   <ConfirmDialog
+              visible={removing !== null}
+              title="Confirmation!"
+              message={`Remove "${formatDate(removing.date)}" Bill?`}
+              confirmLabel="Remove"
+              onCancel={() => setRemoving(null)}
+              onConfirm={() => {
+                if(removing) {
+                  setRemoving(null);
+                  deleteReport(removing);
+                }
+              }}
+            />
+}
       <DatePickerModal
         locale="en"
         mode="single"

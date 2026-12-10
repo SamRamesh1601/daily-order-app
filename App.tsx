@@ -34,8 +34,8 @@ export default function App() {
       <PaperProvider theme={theme}>
         <SQLiteProvider databaseName="daily-orders.db" onInit={migrate}>
           <NavigationContainer theme={navigationTheme}>
+            <StatusBar style="light" />
             <StackRouter />
-            <StatusBar style="dark" />
           </NavigationContainer>
         </SQLiteProvider>
       </PaperProvider>

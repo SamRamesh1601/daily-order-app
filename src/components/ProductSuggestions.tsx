@@ -36,6 +36,9 @@ export function ProductSuggestions({ products, onPick }: Props) {
           <Text variant="bodyLarge" numberOfLines={1} style={styles.name}>
             {product.name}
           </Text>
+         <Text variant="titleMedium" style={{ color: colors.primary }}>
+            {formatMoney(product.priceMinor, ORGANIZATION.currency)}
+          </Text>
         </Pressable>
       ))}
     </View>

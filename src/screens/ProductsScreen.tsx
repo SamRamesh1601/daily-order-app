@@ -1,8 +1,8 @@
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { Button, Chip, Searchbar, Snackbar, Surface, Text } from "react-native-paper";
+import { Button, Chip, Divider, Searchbar, Snackbar, Surface, Text } from "react-native-paper";
 import { AppHeader } from "../components/AppHeader";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { EmptyState } from "../components/EmptyState";
@@ -16,10 +16,13 @@ import {
   setProductActive,
   updateProduct,
 } from "../db/products";
-import { colors, spacing } from "../theme";
+import { colors, spacing, theme } from "../theme";
 import { CURRENCIES } from "../utils/currency";
 import { formatMoney } from "../utils/money";
 import { ORGANIZATION } from "../config";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/StackRouter";
+import {ProductCard} from "../components/ProductCard";
 
 const organization = ORGANIZATION;
 
@@ -32,6 +35,7 @@ export function ProductsScreen() {
   const [dialog, setDialog] = useState<ManagedProduct | null | undefined>(undefined);
   const [removing, setRemoving] = useState<ManagedProduct | null>(null);
   const [message, setMessage] = useState("");
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const load = useCallback(async () => {
     try {
@@ -89,12 +93,9 @@ export function ProductsScreen() {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title="Products" icon="package-variant-closed" />
+      <AppHeader title="Products" onBack={() => navigation.goBack()} />
       <View style={styles.top}>
         <Searchbar placeholder="Search products" value={search} onChangeText={setSearch} />
-        <Button mode="contained" icon="plus" onPress={() => setDialog(null)}>
-          Add Product
-        </Button>
       </View>
 
       {loaded && shown.length === 0 ? (
@@ -108,37 +109,29 @@ export function ProductsScreen() {
           data={shown}
           keyExtractor={(p) => String(p.id)}
           contentContainerStyle={styles.list}
-          renderItem={({ item }) => (
-            <Surface elevation={0} style={styles.row}>
-              <View style={styles.info}>
-                <Text variant="titleMedium">{item.name}</Text>
-                <Text variant="bodyMedium" style={styles.muted}>
-                  {formatMoney(item.priceMinor, organization.currency)}
-                </Text>
-                <Chip compact icon={item.active ? "check" : "eye-off"} style={[styles.chip, item.active ? styles.active : styles.inactive]}>
-                  {item.active ? "Active" : "Hidden"}
-                </Chip>
-              </View>
-              <View style={styles.actions}>
-                <Button icon="pencil" accessibilityLabel={`Edit ${item.name}`} onPress={() => setDialog(item)}>
-                  Edit
-                </Button>
-                <Button
-                  icon={item.active ? "eye-off" : "eye"}
-                  accessibilityLabel={`${item.active ? "Hide" : "Show"} ${item.name}`}
-                  onPress={() => toggle(item)}
-                >
-                  {item.active ? "Hide" : "Show"}
-                </Button>
-                <Button icon="delete" textColor={colors.error} accessibilityLabel={`Delete ${item.name}`} onPress={() => setRemoving(item)}>
-                  Delete
-                </Button>
-              </View>
-            </Surface>
-          )}
-        />
+      ItemSeparatorComponent={Divider}
+  renderItem={({ item }) => (
+    <ProductCard
+      item={item}
+      currency={organization.currency}
+      onEdit={() => setDialog(item)}
+      onDelete={() => setRemoving(item)}
+    />
+  )}
+/>
       )}
-
+     <Button
+        icon="plus-circle"
+        onPress={() => setDialog(null)}
+        style={styles.fab}
+        contentStyle={styles.fabContent}
+        labelStyle={theme.fonts.titleMedium}
+        buttonColor={colors.primary}
+        textColor="#FFFFFF"
+        accessibilityLabel="Add Product"
+      >
+        Add Product
+      </Button>
       {dialog !== undefined ? (
         <ProductDialog
           key={dialog?.id ?? "new"}
@@ -166,7 +159,7 @@ export function ProductsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   top: {
-    padding: spacing.lg,
+    padding: spacing.sm,
     gap: spacing.md,
     backgroundColor: colors.surface,
   },
@@ -193,4 +186,27 @@ const styles = StyleSheet.create({
   chip: { alignSelf: "flex-start" },
   active: { backgroundColor: colors.primaryContainer },
   inactive: { backgroundColor: "#F3F4F6" },
+  fab: {
+    marginBottom: spacing.md,
+   borderRadius: 12,
+    elevation: 6,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    alignSelf: "center",
+    width: "90%",
+  },
+
+  fabContent: {
+    height: 56,
+    paddingHorizontal: spacing.md,
+    flexDirection: "row-reverse",
+  },
+
+  fabLabel: {
+    fontSize: 18,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+  },
 });

@@ -1,6 +1,6 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { AppState, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { ActivityIndicator, Button, Divider, Icon, IconButton, Snackbar, Text, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppHeader } from "../components/AppHeader";
@@ -15,6 +15,7 @@ import { CURRENCIES } from "../utils/currency";
 import { todayKey } from "../utils/date";
 import { parsePrice, parseQuantity } from "../utils/lines";
 import { formatMoney } from "../utils/money";
+import useKeyboard from "../hooks/useKeyboard";
 
 type EditorProps = {
   /** Open one specific report. Without it, the report for `date` is used. */
@@ -79,7 +80,7 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const date = chosenDate ?? todayKey();
-  const {colors} = useTheme();
+  const { colors } = useTheme();
   // A new bill is never looked up by date: several bills can share one date.
   const loadKey = reportId === undefined ? "new" : `id${reportId}`;
 
@@ -460,11 +461,15 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
     lineHeight: 22,
   };
 
+  const {visible: keyboardVisible} = useKeyboard();
+
   return (
     <View style={styles.screen}>
       <AppHeader title={"Manage Bill"} onBack={onBack} onReset={reportId ? undefined : onReset} />
       {/* Pinned above the list so the date box is always visible. */}
-      <View style={styles.dateBar}>
+      <View style={styles.dateBar} 
+    onTouchStart={Keyboard.dismiss}
+      >
         <View style={styles.dateRow}>
           <Text variant="titleLarge">Date:</Text>
           <Pressable
@@ -480,8 +485,8 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
           </Pressable>
         </View>
       </View>
-      <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-        {!loaded ? (
+      <KeyboardAvoidingView behavior={"padding"} style={styles.screen}>
+        {!loaded && (
           <View style={styles.center} accessibilityLiveRegion="polite">
             {loadFailed ? (
               <>
@@ -500,148 +505,151 @@ export function ReportEditor({ reportId, date: chosenDate, onPickDate, onBack }:
               </>
             )}
           </View>
-        ) : (
-          <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <View style={styles.table}>
-              <View style={[styles.tr, styles.head]}>
-                <Text style={[styles.th, styles.cName]}>Product Name</Text>
-                <Text style={[styles.th, styles.cPrice]}>Price ({symbol})</Text>
-                <Text style={[styles.th, styles.cQty]}>Qty</Text>
-                <Text style={[styles.th, styles.cTotal]}>Total</Text>
-                <View style={styles.cAction}>
-                  <Icon source="delete-outline" size={22} color={colors.onSurfaceVariant} />
-                </View>
+        )}
+          <View style={{flex: 1, margin: spacing.sm, display: loaded ? "flex" : "none" }}>
+          <View style={styles.table}>
+            <View style={styles.theadRow}>
+              <Text style={[styles.th, styles.cName]}>Product Name</Text>
+              <Text style={[styles.th, styles.cPrice]}>Price ({symbol})</Text>
+              <Text style={[styles.th, styles.cQty]}>Qty</Text>
+              <Text style={[styles.th, styles.cTotal]}>Total</Text>
+              <View style={styles.cAction}>
+                <Icon source="delete-outline" size={22} color={colors.onSurfaceVariant} />
+              </View>
+            </View>
+            <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+              <View>
+                {rows.map((row) => {
+                  const state = check(row);
+                  const lineTotal = state.line ? state.line.priceMinor * state.line.quantity : 0;
+                  const suggestions = activeKey === row.key ? suggestionsFor(row, products) : [];
+                  return (
+                    <Fragment key={row.key}>
+                      <View style={[styles.tr, styles.body]} onLayout={(event) => rowTops.current.set(row.key, event.nativeEvent.layout.y)}>
+                        <View style={styles.cName}>
+                          <TextInput
+                            value={row.name}
+                            onChangeText={(text) => change(row.key, "name", text)}
+                            onFocus={() => focusName(row.key)}
+                            onBlur={() => {
+                              blurName(row.key);
+                              syncProduct(row.key);
+                            }}
+                            placeholder="Product"
+                            placeholderTextColor={PLACEHOLDER}
+                            multiline
+                            maxFontSizeMultiplier={1.2}
+                            accessibilityLabel="Product name"
+                            style={[styles.input, inputFont]}
+                          />
+                        </View>
+                        <View style={styles.cPrice}>
+                          <TextInput
+                            value={row.price}
+                            onChangeText={(text) => change(row.key, "price", text)}
+                            onBlur={() => syncProduct(row.key)}
+                            placeholder="0"
+                            placeholderTextColor={PLACEHOLDER}
+                            keyboardType="decimal-pad"
+                            maxFontSizeMultiplier={1.2}
+                            accessibilityLabel="Price"
+                            style={[styles.input, inputFont]}
+                          />
+                        </View>
+                        <View style={styles.cQty}>
+                          <TextInput
+                            value={row.qty}
+                            onChangeText={(text) => change(row.key, "qty", text)}
+                            placeholder="0"
+                            placeholderTextColor={PLACEHOLDER}
+                            keyboardType="number-pad"
+                            selectTextOnFocus
+                            maxFontSizeMultiplier={1.2}
+                            accessibilityLabel="Quantity"
+                            style={[styles.input, inputFont]}
+                          />
+                        </View>
+                        <View style={[styles.cTotal, styles.totalCell]}>
+                          <Text
+                            variant="titleSmall"
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            maxFontSizeMultiplier={1.2}
+                            style={styles.lineTotal}
+                          >
+                            {formatMoney(lineTotal, ORGANIZATION.currency)}
+                          </Text>
+                        </View>
+                        <View style={styles.cAction}>
+                          <Pressable
+                            onPress={() => deleteRow(row)}
+                            hitSlop={6}
+                            accessibilityRole="button"
+                            accessibilityLabel="Delete row"
+                            style={styles.trash}
+                          >
+                            <Icon source="delete" size={26} color={colors.error} />
+                          </Pressable>
+                        </View>
+                      </View>
+                      {suggestions.length > 0 ? (
+                        <ProductSuggestions products={suggestions} onPick={(product) => pickProduct(row.key, product)} />
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
               </View>
 
-              {rows.map((row) => {
-                const state = check(row);
-                const lineTotal = state.line ? state.line.priceMinor * state.line.quantity : 0;
-                const suggestions = activeKey === row.key ? suggestionsFor(row, products) : [];
-                return (
-                  <Fragment key={row.key}>
-                    <View style={[styles.tr, styles.body]} onLayout={(event) => rowTops.current.set(row.key, event.nativeEvent.layout.y)}>
-                      <View style={styles.cName}>
-                        <TextInput
-                          value={row.name}
-                          onChangeText={(text) => change(row.key, "name", text)}
-                          onFocus={() => focusName(row.key)}
-                          onBlur={() => {
-                            blurName(row.key);
-                            syncProduct(row.key);
-                          }}
-                          placeholder="Product"
-                          placeholderTextColor={PLACEHOLDER}
-                          multiline
-                          maxFontSizeMultiplier={1.2}
-                          accessibilityLabel="Product name"
-                          style={[styles.input, inputFont]}
-                        />
-                      </View>
-                      <View style={styles.cPrice}>
-                        <TextInput
-                          value={row.price}
-                          onChangeText={(text) => change(row.key, "price", text)}
-                          onBlur={() => syncProduct(row.key)}
-                          placeholder="0"
-                          placeholderTextColor={PLACEHOLDER}
-                          keyboardType="decimal-pad"
-                          maxFontSizeMultiplier={1.2}
-                          accessibilityLabel="Price"
-                          style={[styles.input, inputFont]}
-                        />
-                      </View>
-                      <View style={styles.cQty}>
-                        <TextInput
-                          value={row.qty}
-                          onChangeText={(text) => change(row.key, "qty", text)}
-                          placeholder="0"
-                          placeholderTextColor={PLACEHOLDER}
-                          keyboardType="number-pad"
-                          selectTextOnFocus
-                          maxFontSizeMultiplier={1.2}
-                          accessibilityLabel="Quantity"
-                          style={[styles.input, inputFont]}
-                        />
-                      </View>
-                      <View style={[styles.cTotal, styles.totalCell]}>
-                        <Text
-                          variant="titleSmall"
-                          numberOfLines={1}
-                          adjustsFontSizeToFit
-                          maxFontSizeMultiplier={1.2}
-                          style={styles.lineTotal}
-                        >
-                          {formatMoney(lineTotal, ORGANIZATION.currency)}
-                        </Text>
-                      </View>
-                      <View style={styles.cAction}>
-                        <Pressable
-                          onPress={() => deleteRow(row)}
-                          hitSlop={6}
-                          accessibilityRole="button"
-                          accessibilityLabel="Delete row"
-                          style={styles.trash}
-                        >
-                          <Icon source="delete" size={26} color={colors.error} />
-                        </Pressable>
-                      </View>
-                    </View>
-                    {suggestions.length > 0 ? (
-                      <ProductSuggestions products={suggestions} onPick={(product) => pickProduct(row.key, product)} />
-                    ) : null}
-                  </Fragment>
-                );
-              })}
-            </View>
+              {filledRows.length > 0 && !allFilledValid ? (
+                <Text variant="bodyMedium" style={styles.hint}>
+                  Fill the name, price and quantity in every row to share the bill.
+                </Text>
+              ) : null}
+            </ScrollView>
+          </View>
+          </View>
+      
+       {!keyboardVisible && (
+       <>
+        <Divider style={{ height: spacing.xs * 0.25 }} />
 
-            {filledRows.length > 0 && !allFilledValid ? (
-              <Text variant="bodyMedium" style={styles.hint}>
-                Fill the name, price and quantity in every row to share the bill.
+        <View style={[styles.footer, { paddingBottom: spacing.md + (onBack ? insets.bottom : 0) }]}>
+          <View style={styles.totalRow}>
+            <Text variant="titleLarge">Final Total:</Text>
+            <View style={[styles.totalBox, {backgroundColor: colors.secondaryContainer}]}>
+              <Text variant="headlineSmall" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
+                {formatMoney(total, ORGANIZATION.currency)}
               </Text>
-            ) : null}
-          </ScrollView>
-        )}
-        {keyboardOpen ? null : (
-          <>
-            <Divider style={{ height: spacing.xs * 0.5 }} />
-            <View style={[styles.footer, { paddingBottom: spacing.md + (onBack ? insets.bottom : 0) }]}>
-              <View style={styles.totalRow}>
-                <Text variant="titleLarge">Final Total:</Text>
-                <View style={styles.totalBox}>
-                  <Text variant="headlineSmall" numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
-                    {formatMoney(total, ORGANIZATION.currency)}
-                  </Text>
-                </View>
-              </View>
-              <View style={styles.buttons}>
-                <Button
-                  icon="printer"
-                  textColor={colors.surface}
-                  style={[styles.print, styles.shareButton, !canFinish && styles.shareDisabled]}
-                  contentStyle={styles.big}
-                  labelStyle={styles.label}
-                  disabled={!canFinish}
-                  loading={busy === "print"}
-                  onPress={() => finish("print")}
-                >
-                  Print
-                </Button>
-                <Button
-                  icon="tray-arrow-down"
-                  textColor={colors.surface}
-                  style={[styles.share, styles.shareButton, !canFinish && styles.shareDisabled]}
-                  contentStyle={styles.big}
-                  labelStyle={styles.label}
-                  disabled={!canFinish}
-                  loading={busy === "share"}
-                  onPress={() => finish("share")}
-                >
-                  Download
-                </Button>
-              </View>
             </View>
-          </>
-        )}
+          </View>
+          <View style={styles.buttons}>
+            <Button
+              icon="printer"
+              textColor={colors.surface}
+              style={[styles.print, styles.shareButton, !canFinish && styles.shareDisabled]}
+              contentStyle={styles.big}
+              labelStyle={styles.label}
+              disabled={!canFinish}
+              loading={busy === "print"}
+              onPress={() => finish("print")}
+            >
+              Print
+            </Button>
+            <Button
+              icon="tray-arrow-down"
+              textColor={colors.surface}
+              style={[styles.share, styles.shareButton, !canFinish && styles.shareDisabled]}
+              contentStyle={styles.big}
+              labelStyle={styles.label}
+              disabled={!canFinish}
+              loading={busy === "share"}
+              onPress={() => finish("share")}
+            >
+              Download
+            </Button>
+          </View>
+        </View>
+        </>)}
       </KeyboardAvoidingView>
 
       <ConfirmDialog
@@ -670,7 +678,7 @@ const PLACEHOLDER = "#9CA3AF";
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { padding: spacing.md,paddingHorizontal: spacing.sm, gap: spacing.md },
+  content: { gap: spacing.md },
   dateBar: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
@@ -693,21 +701,20 @@ const styles = StyleSheet.create({
     borderColor: GRID,
     borderRadius: 12,
   },
-  table: { borderWidth: 1, borderColor: GRID, borderRadius: 4 },
-  tr: { flexDirection: "row", alignItems: "center" },
-  head: { backgroundColor: "#F3F4F6" },
+  theadRow: { backgroundColor: "#F3F4F6", flexDirection: "row", alignItems: "center", gap: spacing.md },
+  tr: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   body: { borderTopWidth: 1, borderTopColor: GRID, alignItems: "stretch" },
   th: {
     ...theme.fonts.labelMedium,
+    fontWeight: "800",
     color: colors.text,
     textAlign: "left",
     paddingVertical: spacing.md,
   },
-  cName: { flex: 2.4,
-     paddingHorizontal: 4 },
+  cName: { flex: 2.4, paddingHorizontal: 4 },
   cPrice: { flex: 1.5, paddingHorizontal: 4 },
   cQty: { flex: 1, paddingHorizontal: 4 },
-  cTotal: { flex: 1.9, paddingHorizontal: 4,  textAlign: "center", },
+  cTotal: { flex: 1.9, paddingHorizontal: 4, textAlign: "center" },
   cAction: { width: 44, alignItems: "center", justifyContent: "center" },
   input: {
     minHeight: 48,
@@ -762,5 +769,12 @@ const styles = StyleSheet.create({
   shareDisabled: { opacity: 0.45 },
   shareButton: { borderRadius: 12 },
   label: { fontSize: 18, lineHeight: 20 },
-  delete: { margin: 0, },
+  delete: { margin: 0 },
+table: {
+  flexShrink: 1,          // fits its content, but shrinks to fit when there are many rows
+  borderWidth: 1,
+  borderColor: GRID,
+  borderRadius: 4,
+  overflow: "hidden",
+},
 });
